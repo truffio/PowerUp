@@ -37,7 +37,7 @@ function Facts({ station, report }: { station: StationView; report: StationRepor
       </div>
       {report && (
         <>
-          <div><dt>Running cost</dt><dd>about {money(report.lastMonthCostUSD)} last month</dd></div>
+          <div><dt>Running cost</dt><dd>{report.lastMonthCostUSD > 0 ? `about ${money(report.lastMonthCostUSD)} last month` : `about ${money(report.fixedCostUSDPerYear)} a year, plus fuel if it burns any`}</dd></div>
           <div>
             <dt>Carbon</dt>
             <dd>

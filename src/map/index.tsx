@@ -189,7 +189,7 @@ function Valley({ snapshot }: { snapshot: Snapshot }) {
       {(state === 'no-webgl' || state === 'failed') && (
         <p className="map-message" role="status">The map picture cannot be drawn on this device. You can still play: use the labels to choose a place.</p>
       )}
-      <div className="map-zoom" style={{ bottom: `calc(${covered.bottom}px + 0.6rem)` }}>
+      <div className="map-zoom" style={{ bottom: `calc(${covered.right > 0 ? 0 : covered.bottom}px + 0.6rem)` }}>
         <button type="button" className="button" aria-label="Zoom in" disabled={edges.closest} onClick={() => zoomBy(1.4)}>+</button>
         <button type="button" className="button" aria-label="Zoom out" disabled={edges.widest} onClick={() => zoomBy(1 / 1.4)}>−</button>
       </div>

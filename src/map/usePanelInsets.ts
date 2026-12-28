@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import type { Destination } from '../contract/state';
 import type { Insets } from './camera';
 
-/** Same rule as `.app-panel.side` in App.css. */
+/** Same rule as `.app-panel.side` in App.css. Used only until the panel is there to be measured: some panels become a sheet earlier. */
 const SHEET = '(max-width: 64rem), (orientation: portrait)';
 const NONE: Omit<Insets, 'top'> = { left: 0, right: 0, bottom: 0 };
 
@@ -19,8 +19,8 @@ export function usePanelInsets(root: RefObject<HTMLElement | null>, open: Destin
     let panel: Element | null = null;
     const measure = () => {
       const area = map.getBoundingClientRect();
-      const sheet = typeof matchMedia === 'function' && matchMedia(SHEET).matches;
       const box = panel?.getBoundingClientRect();
+      const sheet = box && box.width > 0 ? box.width > area.width * 0.9 : typeof matchMedia === 'function' && matchMedia(SHEET).matches;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const next = sheet ? { ...NONE, bottom: Math.max(0, Math.round(box?.height ?? area.height * 0.62)) } : { ...NONE, bottom: 5 * rem, right: Math.round(box?.width ?? Math.min(area.width, 30 * rem)) };
       setInsets((old) => (old.right === next.right && old.bottom === next.bottom ? old : next));

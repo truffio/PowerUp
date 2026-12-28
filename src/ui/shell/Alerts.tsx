@@ -3,7 +3,7 @@ import { useClient } from '../../contract/client';
 import type { Snapshot } from '../../contract/snapshot';
 import type { Alert, Destination } from '../../contract/state';
 import { useUi } from '../../contract/uiState';
-import { money, useGuide } from '../common';
+import { exactMoney, useGuide } from '../common';
 import { Icon, type IconName } from './Icons';
 
 const VISIBLE = 3;
@@ -56,7 +56,7 @@ function AlertCard({ alert, snapshot }: { alert: Alert; snapshot: Snapshot }) {
         )}
       </div>
       {shortage && nextFunding.amountUSD < nextFunding.fullAmountUSD && (
-        <p className="shell-small">Next funding is reduced: about {money(nextFunding.amountUSD)} instead of {money(nextFunding.fullAmountUSD)}.</p>
+        <p className="shell-small">Next funding is reduced: about {exactMoney(nextFunding.amountUSD)} instead of {exactMoney(nextFunding.fullAmountUSD)}.</p>
       )}
     </li>
   );

@@ -1,19 +1,16 @@
 /* The tutorial card and tips sit bottom left, clear of the top bar, the zoom and screen buttons, and side screens. */
 .learn-card {
   position: absolute; z-index: 30; left: 1rem; bottom: var(--learn-foot, 7.25rem); width: min(23rem, calc(100% - 2rem));
-  max-height: calc(100% - var(--bar, 4.75rem) - var(--learn-foot, 7.25rem) - 0.5rem); overflow-y: auto;
-  display: grid; gap: 0.5rem; padding: 0.85rem 1rem; background: var(--snow); border: 3px solid var(--pine); border-radius: var(--radius); box-shadow: var(--shadow);
+  max-height: calc(100% - var(--bar, 4.75rem) - var(--learn-foot, 7.25rem) - 0.5rem); overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.85rem 1rem; background: var(--snow); border: 3px solid var(--pine); border-radius: var(--radius); box-shadow: var(--shadow);
 }
+/* Only the text scrolls, so the buttons stay in view. */
+.learn-card > :first-child { overflow-y: auto; }
 .learn-card p + p, .learn-card h3 + p { margin-top: 0.35rem; }
 .learn-card h3 { margin-top: 0.25rem; }
 .learn-card .learn-result { margin-top: 0.25rem; }
-/* The buttons stay in view when the card has to scroll. */
-.learn-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; bottom: -0.85rem; margin-bottom: -0.85rem; padding-block: 0.25rem 0.85rem; background: var(--snow); }
+.learn-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-/* As in the wireframe: beside South Meadow. */
-@media (orientation: landscape) and (min-width: 64.0625rem) {
-  .learn-tutorial[data-target='south-meadow'] { left: 56%; }
-}
 /* Upright and narrow screens: South Meadow is low on the map, so the card goes above it. */
 @media (max-width: 64rem), (orientation: portrait) {
   .learn-tutorial[data-target='south-meadow'] { top: calc(var(--bar, 4.75rem) + 0.5rem); bottom: auto; max-height: 40%; }
@@ -21,8 +18,6 @@
   .app:has(.app-panel.side) .learn-card { top: calc(var(--bar, 4.75rem) + 0.5rem); bottom: auto; width: calc(100% - 2rem); max-height: calc(38% - var(--bar, 4.75rem) - 1rem); }
 }
 /* A wide screen leaves room below it for the tutorial. */
-/* Tips are short and never scroll. */
-.learn-tip .learn-actions { position: static; margin: 0; padding: 0; }
 .app:has(.learn-card) .app-panel.wide { max-height: calc(100% - var(--bar, 4.75rem) - 17.5rem); }
 .app:has(.app-panel.wide) .learn-card { bottom: 0.5rem; max-height: 15rem; width: calc(100% - 2rem); max-width: 66rem; left: 50%; translate: -50% 0; }
 

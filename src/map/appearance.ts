@@ -134,10 +134,11 @@ function projectLabel(project: ProjectView, plotName: string): Label | null {
 
 function townLabel({ balance }: Snapshot): Label {
   const short = balance.shortMW > SMALLEST_SHORTAGE;
+  const dark = balance.suppliedMW > SMALLEST_SHORTAGE ? 'Some buildings are dark' : 'All buildings are dark';
   const line = short ? `${balance.shortMW < 0.5 ? 'Less than 1 MW' : mw(balance.shortMW)} short` : `${mw(balance.demandMW)} used`;
   return {
-    id: 'town', kind: 'town', place: TOWN, destination: { panel: 'plan' }, title: `Town: ${line}`, line: short ? 'Some buildings are dark' : '', detail: null, symbol: short ? '⚠' : null, fill: null, urgent: short,
-    name: `Town: ${line}. ${short ? 'Some buildings are dark. ' : ''}See the plan and history.`,
+    id: 'town', kind: 'town', place: TOWN, destination: { panel: 'plan' }, title: `Town: ${line}`, line: short ? dark : '', detail: null, symbol: short ? '⚠' : null, fill: null, urgent: short,
+    name: `Town: ${line}. ${short ? `${dark}. ` : ''}See the plan and history.`,
   };
 }
 
