@@ -11,6 +11,12 @@ Design and simulation planning. No playable application has been implemented yet
 - [`assets/concept-art/`](assets/concept-art/): environment and asset concept boards (not final production sprites).
 - [`docs/development-roadmap.md`](docs/development-roadmap.md): implementation sequence and validation gates.
 
+## Agreed design
+
+- [Decisions](docs/decisions.md)
+- [Screens and wireframes](docs/ui/ui-proposal.md)
+- [Alpine River Valley data](docs/alpine-river-valley-data.md)
+
 ## Backlog
 
 - [First playable](https://github.com/truffio/PowerUp/milestone/1): Alpine River Valley at Elementary difficulty.

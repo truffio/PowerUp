@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "parameterSet": "design-v0.4-seed",
+  "scenarioId": "alpine-river-valley",
+  "status": "agreed starting values; checked only with a throwaway simulation, not playtested",
+  "demand": {
+    "sectorShare": {
+      "residential": 0.45,
+      "commercial": 0.25,
+      "industrial": 0.3
+    },
+    "hourlyProfile": {
+      "residential": [
+        0.62,
+        0.56,
+        0.53,
+        0.52,
+        0.54,
+        0.64,
+        0.88,
+        1.12,
+        1.1,
+        0.96,
+        0.9,
+        0.9,
+        0.94,
+        0.92,
+        0.9,
+        0.94,
+        1.1,
+        1.4,
+        1.62,
+        1.62,
+        1.5,
+        1.3,
+        1.04,
+        0.8
+      ],
+      "commercial": [
+        0.55,
+        0.52,
+        0.5,
+        0.5,
+        0.52,
+        0.6,
+        0.78,
+        1.02,
+        1.3,
+        1.45,
+        1.5,
+        1.52,
+        1.5,
+        1.5,
+        1.48,
+        1.42,
+        1.34,
+        1.22,
+        1.05,
+        0.92,
+        0.82,
+        0.74,
+        0.66,
+        0.59
+      ],
+      "industrial": [
+        0.92,
+        0.91,
+        0.91,
+        0.91,
+        0.92,
+        0.95,
+        1,
+        1.06,
+        1.1,
+        1.11,
+        1.11,
+        1.1,
+        1.08,
+        1.1,
+        1.1,
+        1.08,
+        1.05,
+        1.02,
+        0.99,
+        0.97,
+        0.95,
+        0.94,
+        0.93,
+        0.92
+      ]
+    },
+    "monthlyFactor": {
+      "residential": [
+        1.32,
+        1.26,
+        1.12,
+        0.98,
+        0.86,
+        0.8,
+        0.8,
+        0.8,
+        0.84,
+        0.94,
+        1.1,
+        1.26
+      ],
+      "commercial": [
+        1.12,
+        1.1,
+        1.04,
+        0.98,
+        0.94,
+        0.94,
+        0.96,
+        0.96,
+        0.94,
+        0.96,
+        1.02,
+        1.08
+      ],
+      "industrial": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "weather": {
+    "windMonthlyFactor": [
+      1.22,
+      1.18,
+      1.12,
+      1.02,
+      0.92,
+      0.82,
+      0.76,
+      0.78,
+      0.88,
+      1,
+      1.12,
+      1.18
+    ],
+    "windDailyPersistence": 0.75,
+    "solarMonthlyFactor": [
+      0.5,
+      0.68,
+      0.95,
+      1.15,
+      1.32,
+      1.42,
+      1.45,
+      1.32,
+      1.1,
+      0.82,
+      0.55,
+      0.44
+    ],
+    "cloudDailyPersistence": 0.5
+  },
+  "reservoir": {
+    "capacityMWh": 120000,
+    "startLevel": 0.75,
+    "annualInflowMWh": 420000,
+    "inflowMonthlyShare": [
+      0.035,
+      0.035,
+      0.055,
+      0.095,
+      0.165,
+      0.175,
+      0.125,
+      0.085,
+      0.065,
+      0.06,
+      0.055,
+      0.05
+    ]
+  },
+  "stressEvent": {
+    "name": "Dry season, then a cold winter",
+    "dryStart": {
+      "year": 3,
+      "month": 6
+    },
+    "dryEnd": {
+      "year": 3,
+      "month": 11
+    },
+    "inflowFactor": 0.6,
+    "coldStart": {
+      "year": 3,
+      "month": 12
+    },
+    "coldEnd": {
+      "year": 4,
+      "month": 2
+    },
+    "demandFactor": 1.08,
+    "warningMonths": 12
+  },
+  "plots": [
+    {
+      "id": "north-ridge",
+      "name": "North Ridge",
+      "terrain": "ridge",
+      "maxRatedMW": 90,
+      "maxUnits": 3,
+      "windPotentialCF": 0.35,
+      "solarPotentialCF": 0.17,
+      "hydro": null,
+      "siteRating": {
+        "solar": "fair",
+        "onshore_wind": "good",
+        "hydro": "poor",
+        "gas_cc": "poor",
+        "gas_peaker": "poor",
+        "nuclear_smr": "poor",
+        "coal": "poor",
+        "battery": "fair"
+      },
+      "note": "Best wind in the valley"
+    },
+    {
+      "id": "east-ridge",
+      "name": "East Ridge",
+      "terrain": "ridge",
+      "maxRatedMW": 90,
+      "maxUnits": 3,
+      "windPotentialCF": 0.32,
+      "solarPotentialCF": 0.17,
+      "hydro": null,
+      "siteRating": {
+        "solar": "fair",
+        "onshore_wind": "good",
+        "hydro": "poor",
+        "gas_cc": "poor",
+        "gas_peaker": "poor",
+        "nuclear_smr": "poor",
+        "coal": "poor",
+        "battery": "fair"
+      },
+      "note": "Good wind, seen from the town"
+    },
+    {
+      "id": "river-gorge",
+      "name": "River Gorge",
+      "terrain": "gorge",
+      "maxRatedMW": 50,
+      "maxUnits": 1,
+      "windPotentialCF": 0.25,
+      "solarPotentialCF": 0.16,
+      "hydro": {
+        "annualInflowMWh": 210000,
+        "capacityMWh": 50000
+      },
+      "siteRating": {
+        "solar": "poor",
+        "onshore_wind": "poor",
+        "hydro": "good",
+        "gas_cc": "poor",
+        "gas_peaker": "poor",
+        "nuclear_smr": "poor",
+        "coal": "poor",
+        "battery": "poor"
+      },
+      "note": "The only other good dam site"
+    },
+    {
+      "id": "south-meadow",
+      "name": "South Meadow",
+      "terrain": "open",
+      "maxRatedMW": 80,
+      "maxUnits": 4,
+      "windPotentialCF": 0.26,
+      "solarPotentialCF": 0.2,
+      "hydro": null,
+      "siteRating": {
+        "solar": "good",
+        "onshore_wind": "fair",
+        "hydro": "poor",
+        "gas_cc": "fair",
+        "gas_peaker": "fair",
+        "nuclear_smr": "poor",
+        "coal": "fair",
+        "battery": "good"
+      },
+      "note": "Best sunshine"
+    },
+    {
+      "id": "old-quarry",
+      "name": "Old Quarry",
+      "terrain": "rock",
+      "maxRatedMW": 100,
+      "maxUnits": 3,
+      "windPotentialCF": 0.25,
+      "solarPotentialCF": 0.18,
+      "hydro": null,
+      "siteRating": {
+        "solar": "good",
+        "onshore_wind": "poor",
+        "hydro": "poor",
+        "gas_cc": "fair",
+        "gas_peaker": "fair",
+        "nuclear_smr": "fair",
+        "coal": "fair",
+        "battery": "good"
+      },
+      "note": "Firm ground, already cleared"
+    },
+    {
+      "id": "riverside-flats",
+      "name": "Riverside Flats",
+      "terrain": "floodplain",
+      "maxRatedMW": 300,
+      "maxUnits": 3,
+      "windPotentialCF": 0.25,
+      "solarPotentialCF": 0.18,
+      "hydro": {
+        "annualInflowMWh": 60000,
+        "capacityMWh": 2000
+      },
+      "siteRating": {
+        "solar": "fair",
+        "onshore_wind": "fair",
+        "hydro": "poor",
+        "gas_cc": "good",
+        "gas_peaker": "good",
+        "nuclear_smr": "poor",
+        "coal": "good",
+        "battery": "poor"
+      },
+      "note": "Cooling water, but it floods"
+    },
+    {
+      "id": "town-edge",
+      "name": "Town Edge",
+      "terrain": "town",
+      "maxRatedMW": 100,
+      "maxUnits": 2,
+      "windPotentialCF": 0.25,
+      "solarPotentialCF": 0.17,
+      "hydro": null,
+      "siteRating": {
+        "solar": "good",
+        "onshore_wind": "poor",
+        "hydro": "poor",
+        "gas_cc": "poor",
+        "gas_peaker": "poor",
+        "nuclear_smr": "poor",
+        "coal": "poor",
+        "battery": "good"
+      },
+      "note": "Close to homes and the grid"
+    },
+    {
+      "id": "forest-slope",
+      "name": "Forest Slope",
+      "terrain": "steep",
+      "maxRatedMW": 300,
+      "maxUnits": 2,
+      "windPotentialCF": 0.27,
+      "solarPotentialCF": 0.16,
+      "hydro": null,
+      "siteRating": {
+        "solar": "poor",
+        "onshore_wind": "fair",
+        "hydro": "poor",
+        "gas_cc": "poor",
+        "gas_peaker": "poor",
+        "nuclear_smr": "poor",
+        "coal": "poor",
+        "battery": "poor"
+      },
+      "note": "Steep, forested and hard to reach"
+    }
+  ],
+  "tierOverrides": {
+    "elementary": {
+      "initialCashUSD": 60000000,
+      "carbonBudgetTonnes": 2100000
+    }
+  }
+}

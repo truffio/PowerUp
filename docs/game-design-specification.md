@@ -1,6 +1,6 @@
 # Power Balance — Game Design Specification
 
-**Version:** 0.3 — Coal starting plants and periodic government funding  
+**Version:** 0.4 — Build anything anywhere, with consequences that grow with difficulty  
 **Date:** 2026-12-27  
 **Target:** Browser game, desktop and tablet  
 **Audience:** Children aged approximately 8–12, teenagers and adults  
@@ -70,7 +70,7 @@ Geography and difficulty are independent. The same map can be played at Elementa
 
 #### Tier-specific gameplay
 
-- **Elementary (easy):** build a wind farm, solar array, dam or other eligible facility; watch electricity production and demand change throughout the day. A single cash balance, simple cost display, weather icons and an understandable carbon gauge are sufficient. The player is never required to schedule maintenance.
+- **Elementary (easy):** build a wind farm, solar array, dam or any other facility; watch electricity production and demand change throughout the day. A single cash balance, simple cost display, weather icons and an understandable carbon gauge are sufficient. The player is never required to schedule maintenance.
 - **Secondary (moderate):** introduce maintenance windows, storage management, fuel expenses and predictable demand peaks. Routine maintenance is performed automatically at suitable times; the player chooses whether to keep capacity in reserve and sees the operational consequences.
 - **College (hard):** introduce construction overruns, unexpected outages, repair timelines, economic dispatch choices, debt and realistic reserves. The player is responsible for timing maintenance and preserving enough backup capacity, with actionable notifications.
 - **University (expert):** add zonal transmission constraints, unit commitment abstractions, correlated failures, equipment ageing, resource and construction uncertainty, lifecycle economics and formal adequacy tests. The player can inspect detailed engineering quantities and choose automated operating policies. No daily manual clicking is required.
@@ -144,21 +144,21 @@ Each plot includes:
 
 - Unique identifier, coordinates and footprint.
 - Terrain and zone type.
-- List of permitted technologies.
+- A site rating (good, fair or poor) for every technology.
 - Local wind and solar resource multipliers.
 - Hydro characteristics where relevant.
-- Cooling-water and grid-connection eligibility where relevant.
+- Cooling water, flood risk, distance from homes and grid access where relevant.
 - Maximum installed capacity or building count.
 - Construction cost modifier.
 - Occupancy and status.
 
-Land is finite. A high-quality wind ridge cannot accommodate an unlimited number of turbines; viable river dam locations are limited. Sites may allow more than one technology, creating opportunity costs. Terrain constraints affect eligibility rather than merely appearance.
+Land is finite. A high-quality wind ridge cannot accommodate an unlimited number of turbines; viable river dam locations are limited. Sites may allow more than one technology, creating opportunity costs. Terrain affects cost, output and risk rather than merely appearance (§5.3).
 
 ### 5.2 Project lifecycle
 
 `Available site → Planned/confirmed → Under construction → Commissioned → Operating → Mothballed or retired`
 
-- On confirmation, validate site eligibility, occupancy, financing and project prerequisites.
+- On confirmation, validate occupancy, available space and financing. A poor site is never refused (§5.3).
 - Elementary/Secondary and the MVP charge the net upfront capital cost after any disclosed subsidy; College/University reserve the plot and use staged payments, financing and contingency (§7.8).
 - Construction progresses in simulated time, independent of electricity output.
 - An unfinished project supplies no electricity.
@@ -168,6 +168,25 @@ Land is finite. A high-quality wind ridge cannot accommodate an unlimited number
 - Mothballed assets remain on the map but cannot dispatch until reactivated after a delay.
 
 Multiple concurrent construction projects are allowed. The number of simultaneous projects may be limited in advanced scenarios; the MVP does not require a workforce model.
+
+### 5.3 Siting: build anything, live with the consequences
+
+**Any technology in the game can be built on any free plot with enough space.** The game never blocks a poor choice. The consequences of a poor site grow with difficulty.
+
+Natural limits are the same at every tier: a panel in a shady valley produces little, and a dam without a river produces nothing. The effects below are game assumptions, scaled by tier:
+
+| Effect of the site | Elementary | Secondary | College | University |
+|---|---:|---:|---:|---:|
+| Siting severity | 0.25 | 0.5 | 1 | 2 |
+| Extra cost, fair / poor site | +4% / +13% | +8% / +25% | +15% / +50% | +30% / +100% |
+| Extra building time, fair / poor site | +4% / +13% | +8% / +25% | +15% / +50% | +30% / +100% |
+| Breakdown risk, fair / poor site | Off | ×1.25 / ×2 | ×1.5 / ×3 | ×2 / ×5 |
+| Output lost in hot or dry spells by coal, gas or nuclear without cooling water | 10% | 20% | 40% | 80% |
+| Plant on a floodplain | Warning only | Short closure | Long closure and repair cost | Very long closure and major repair cost |
+| Coal, gas or nuclear beside homes | Residents complain | Lower public satisfaction | Protests delay the project | Protests can force a long closure |
+| Help before building | Clear warning and a better site suggested | Clear warning | Site rating shown | Site facts only; the player judges |
+
+Cost, time and breakdown effects are the College values multiplied by the severity. Breakdown risk multiplies the forced-outage target in §7.9. Flood and protest events need detailed values before College is built. Every consequence must be explained after it happens, at every tier.
 
 ## 6. Electricity demand
 
@@ -200,7 +219,7 @@ The player receives approximate demand forecasts with visible uncertainty. Forec
 
 Use one versioned North American reference database, principally U.S. EIA Annual Energy Outlook 2026 (AEO2026), Electricity Market Module, Table 3, April 2026 [R1]. Cost figures in that table are **2025 US dollars**, before interest during construction. They are engineering/model inputs for representative plants, not guarantees, current supplier quotations or Canadian project estimates. Overnight costs include specified contingencies; regional/site costs vary. Fixed O&M is annual per kW of installed power; variable O&M is per MWh actually generated and excludes fuel. Do not treat these as LCOE, retail prices or total financed cost.
 
-The coal reference is the Sargent & Lundy 2024 report, 2023 USD [R2], because the AEO2026 new-build table does not list unabated coal. Coal is inherited rather than newly purchased in campaign mode. Other dated values are marked explicitly and treated as approximate inputs until a proper currency/base-year normalization is applied.
+The coal reference is the Sargent & Lundy 2024 report, 2023 USD [R2], because the AEO2026 new-build table does not list unabated coal. Coal is inherited on every map and can also be built new (§7.6). Other dated values are marked explicitly and treated as approximate inputs until a proper currency/base-year normalization is applied.
 
 | Technology/reference plant | Reference size MW | Lead time years | Overnight USD/kW | Fixed O&M USD/kW-year | Variable O&M USD/MWh | Heat rate MMBtu/MWh |
 |---|---:|---:|---:|---:|---:|---:|
@@ -215,7 +234,7 @@ The coal reference is the Sargent & Lundy 2024 report, 2023 USD [R2], because th
 | Lithium-ion battery (4 h) | 150 | 1 | 1,521 | 41.84 | 0 | — |
 | Unabated coal, USC (2023 USD; R2) | 650 | n/a† | 4,103 | 61.60 | 6.40 | 8.638 |
 
-†Legacy only; AEO2023 assumed a four-year lead time for new USC coal [R3], but this is not a new purchase option. Hydro baseline is a selected reference site, not an average for a major new reservoir. EIA reports substantial regional cost variation [R1]. Plant size is the reference project's rated MW, not a mandatory game unit.
+†New coal uses the four-year lead time that AEO2023 assumed [R3]. Hydro baseline is a selected reference site, not an average for a major new reservoir. EIA reports substantial regional cost variation [R1]. Plant size is the reference project's rated MW, not a mandatory game unit.
 
 ### 7.0.1 Game asset sizing and baseline starting catalog
 
@@ -289,14 +308,14 @@ These are variable costs only, not total electricity cost, and legacy/nuclear pr
 
 - Large investment; long planning and build timeline.
 - Dependable low-carbon generation, apart from maintenance and outages.
-- Specific suitable sites required, including cooling-water eligibility in this game's simplified model.
+- Can be built anywhere, but needs cooling water, firm ground and distance from homes to work well (§5.3).
 - MVP dispatch may curtail nuclear output; detailed minimum output, ramping and fuel-cycle constraints are advanced options.
 - No requirement to build nuclear to win.
 
 ### 7.6 Coal
 
 - Legacy, dispatchable fossil generation with high modeled direct CO₂ intensity.
-- Available in inherited systems; new coal construction is disabled in the initial campaign.
+- Inherited on every map. New coal plants can also be built, using the 2023 reference plant in §7.0. They cost far more than the inherited plant, which is already paid for.
 - Every campaign map starts with coal. Retirement sequencing matters everywhere and is central to the Industrial Heartland scenario.
 
 ### 7.7 Resource capacity factors and equipment availability
@@ -540,7 +559,8 @@ A lush mountain valley with a large existing reservoir, narrow river, pine fores
 
 - Teach reservoir management, seasonal demand and construction lead times.
 - Stress event: dry season followed by a winter demand peak.
-- Opportunities: reservoir hydro expansion, wind ridges, efficiency and limited solar.
+- Opportunities: reservoir hydro expansion, wind ridges, efficiency and limited solar. Nuclear can be built but is not needed, and its price puts it out of reach at Elementary.
+- Proposed plots, demand, weather, reservoir and Elementary starting values: `config/scenarios/alpine-river-valley.json`, explained in `docs/alpine-river-valley-data.md`.
 - Concept assets: dam, powerhouse, pylon, evergreen cluster, residential house.
 
 ### L2 — Sunbelt Basin
@@ -604,7 +624,7 @@ Elementary announces events early and uses milder uncertainty; Secondary introdu
 
 - **Map:** dominant play area; terrain, facilities, plots and animated consumption.
 - **Top status bar:** simulated date, speed controls, cash, current demand/supply balance and remaining carbon budget.
-- **Construction panel:** filtered technologies eligible for selected site; capacity, cost, build duration and resource suitability.
+- **Construction panel:** all technologies, with a site rating for the selected plot; capacity, cost, build duration and resource suitability.
 - **Selection panel:** asset output, availability, costs, construction status and permitted actions.
 - **Forecast and history:** demand and production time series, generation mix, storage SOC, cumulative carbon and future project completions.
 - **Alerts:** actionable warnings linked to the relevant map location or chart.
@@ -665,8 +685,8 @@ Implement as a browser-first application using TypeScript with an independent si
 | Scenario | id, map, seed, startDate, carbonBudget, cash, demandProfiles, weatherProfiles, plots, initialAssets, events, targets |
 | Difficulty | id, featureFlags, cost/subsidy/lead-time overlays, outage and maintenance modifiers, weather/forecast policies, finance, objectives |
 | Reference parameter | id, value, unit, currency, baseYear, sourceId, scope, definition, evidenceStatus, range |
-| Plot | id, position, footprint, terrain, eligibleTechnologies, resourceFactors, occupiedBy |
-| Technology | id, category, ratedMW, storageMWh, capitalCost, durationHours, costs, emissionFactor, eligibility, availability |
+| Plot | id, position, footprint, terrain, siteRatings, resourceFactors, occupiedBy |
+| Technology | id, category, ratedMW, storageMWh, capitalCost, durationHours, costs, emissionFactor, siteNeeds, availability |
 | Asset | id, technologyId, plotId, lifecycleState, commissionedAt, availability, actualMW, stateOfCharge, dispatchPolicy, unitStates, maintenanceDue, repairRemaining, condition |
 | Project | id, technologyId, plotId, startAt, completionAt, committedCapital, state, baselineLeadTime, delaySample, contingency, paymentMilestones |
 | Simulation state | schemaVersion, difficultyId, parameterSetVersion, time, RNG state, cash, cumulativeCO2, assets, projects, demand state, event state, statistics |
@@ -712,7 +732,7 @@ Saves use browser local storage or IndexedDB as appropriate, with autosave and m
 | PB-002 | Solar generation is zero during configured night hours and never exceeds installed capacity. |
 | PB-003 | Wind generation respects local resource factors and correlated regional conditions. |
 | PB-004 | No project generates before completion; completed assets become available according to policy. |
-| PB-005 | Invalid or occupied sites and unaffordable projects are rejected without mutating cash or map occupancy. |
+| PB-005 | Occupied plots, oversized projects and unaffordable projects are rejected without mutating cash or map occupancy. Poor sites are accepted, with the §5.3 consequences for the active tier. |
 | PB-006 | Battery SOC stays within capacity; charge/discharge losses are included; storage cannot supply more than its power/energy limits. |
 | PB-007 | Hydro reservoir inventory respects inflow, spillage, turbine capacity and finite available energy. |
 | PB-008 | Carbon accounting is based on actual fossil generation and import emissions; cumulative emissions never decrease. |

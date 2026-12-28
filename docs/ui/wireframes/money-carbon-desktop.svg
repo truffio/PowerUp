@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1440" height="900" fill="#f6f6f6"/>
+<rect x="0" y="0" width="1440" height="76" rx="0" fill="#fff" stroke="#777" />
+<text x="20" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">12 October, Year 2</text>
+<text x="20" y="56" font-size="14"  text-anchor="start" fill="#222">18:00 · autumn, light wind</text>
+<rect x="230" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="252" y="43" font-size="15"  text-anchor="middle" fill="#222">❚❚</text>
+<rect x="278" y="16" width="44" height="44" rx="8" fill="#444" stroke="#444" />
+<text x="300" y="43" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">1×</text>
+<rect x="326" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="348" y="43" font-size="15"  text-anchor="middle" fill="#222">2×</text>
+<rect x="374" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="396" y="43" font-size="15"  text-anchor="middle" fill="#222">3×</text>
+<text x="486" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">✓ Demand met</text>
+<text x="486" y="56" font-size="14"  text-anchor="start" fill="#222">Needs 82 · supplied 82 MW</text>
+<text x="750" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">Cash $38M</text>
+<text x="750" y="56" font-size="14"  text-anchor="start" fill="#222">Next: about $18M, 1 Jan</text>
+<text x="1020" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">Carbon left 1.8 Mt</text>
+<rect x="1020" y="44" width="200" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="1020" y="44" width="172" height="12" rx="5" fill="#666" stroke="#666" />
+<rect x="1300" y="16" width="120" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="1360" y="43" font-size="15"  text-anchor="middle" fill="#222">Menu</text>
+<rect x="360" y="840" width="170" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="445" y="867" font-size="15"  text-anchor="middle" fill="#222">Plan and history</text>
+<rect x="540" y="840" width="170" height="44" rx="8" fill="#444" stroke="#444" />
+<text x="625" y="867" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">Money and carbon</text>
+<rect x="720" y="840" width="170" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="805" y="867" font-size="15"  text-anchor="middle" fill="#222">Goals</text>
+<rect x="900" y="840" width="170" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="985" y="867" font-size="15"  text-anchor="middle" fill="#222">Glossary</text>
+<rect x="30" y="100" width="680" height="710" rx="6" fill="#fff" stroke="#777" />
+<text x="54" y="140" font-size="24" font-weight="700" text-anchor="start" fill="#222">Money</text>
+<text x="54" y="172" font-size="14"  text-anchor="start" fill="#222">Cash now</text>
+<text x="54" y="206" font-size="30" font-weight="700" text-anchor="start" fill="#222">$38M</text>
+<rect x="54" y="230" width="632" height="106" rx="6" fill="#f0f0f0" stroke="#777" />
+<text x="74" y="262" font-size="16" font-weight="700" text-anchor="start" fill="#222">Next government funding</text>
+<text x="74" y="290" font-size="18" font-weight="700" text-anchor="start" fill="#222">1 January, Year 3: about $18M</text>
+<text x="74" y="318" font-size="14"  text-anchor="start" fill="#222">Full amount: no shortages so far this quarter</text>
+<rect x="480" y="280" width="180" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="480" y="280" width="23.400000000000002" height="12" rx="5" fill="#666" stroke="#666" />
+<text x="480" y="268" font-size="14"  text-anchor="start" fill="#222">81 days to go</text>
+<text x="54" y="376" font-size="17" font-weight="700" text-anchor="start" fill="#222">Last three months</text>
+<text x="54" y="410" font-size="15"  text-anchor="start" fill="#222">Government funding</text>
+<text x="686" y="410" font-size="15" font-weight="700" text-anchor="end" fill="#222">+ $14.0M</text>
+<polyline points="54,420 686,420" fill="none" stroke="#ddd" stroke-width="1" />
+<text x="54" y="442" font-size="15"  text-anchor="start" fill="#222">Coal plant: fuel and upkeep</text>
+<text x="686" y="442" font-size="15" font-weight="700" text-anchor="end" fill="#222">− $3.4M</text>
+<polyline points="54,452 686,452" fill="none" stroke="#ddd" stroke-width="1" />
+<text x="54" y="474" font-size="15"  text-anchor="start" fill="#222">Dam: upkeep</text>
+<text x="686" y="474" font-size="15" font-weight="700" text-anchor="end" fill="#222">− $1.4M</text>
+<polyline points="54,484 686,484" fill="none" stroke="#ddd" stroke-width="1" />
+<text x="54" y="506" font-size="15"  text-anchor="start" fill="#222">Wind farm: upkeep</text>
+<text x="686" y="506" font-size="15" font-weight="700" text-anchor="end" fill="#222">− $0.3M</text>
+<polyline points="54,516 686,516" fill="none" stroke="#ddd" stroke-width="1" />
+<text x="54" y="538" font-size="15"  text-anchor="start" fill="#222">Building</text>
+<text x="686" y="538" font-size="15" font-weight="700" text-anchor="end" fill="#222">$0</text>
+<polyline points="54,548 686,548" fill="none" stroke="#ddd" stroke-width="1" />
+<text x="54" y="584" font-size="17" font-weight="700" text-anchor="start" fill="#222">Saved</text>
+<text x="686" y="584" font-size="17" font-weight="700" text-anchor="end" fill="#222">+ $8.9M</text>
+<text x="54" y="634" font-size="17" font-weight="700" text-anchor="start" fill="#222">Saving up for</text>
+<rect x="54" y="650" width="632" height="70" rx="6" fill="#f4f4f4" stroke="#777" />
+<text x="74" y="678" font-size="16" font-weight="700" text-anchor="start" fill="#222">Dam at River Gorge, $107M</text>
+<rect x="74" y="690" width="400" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="74" y="690" width="142" height="12" rx="5" fill="#666" stroke="#666" />
+<text x="490" y="701" font-size="14"  text-anchor="start" fill="#222">$69M to go</text>
+<text x="54" y="750" font-size="14"  text-anchor="start" fill="#222">At this rate: about 23 months</text>
+<rect x="730" y="100" width="680" height="710" rx="6" fill="#fff" stroke="#777" />
+<text x="754" y="140" font-size="24" font-weight="700" text-anchor="start" fill="#222">Carbon</text>
+<text x="754" y="172" font-size="14"  text-anchor="start" fill="#222">Budget left</text>
+<text x="754" y="206" font-size="26" font-weight="700" text-anchor="start" fill="#222">1.8 of 2.1 million tonnes</text>
+<rect x="754" y="224" width="632" height="22" rx="5" fill="#eee" stroke="#777" />
+<rect x="754" y="224" width="543.52" height="22" rx="5" fill="#666" stroke="#666" />
+<text x="754" y="276" font-size="15"  text-anchor="start" fill="#222">It never refills. At this year's rate it lasts about 9 more years (estimate).</text>
+<text x="754" y="330" font-size="17" font-weight="700" text-anchor="start" fill="#222">Where it comes from, last 12 months</text>
+<text x="754" y="366" font-size="15"  text-anchor="start" fill="#222">Coal plant</text>
+<rect x="900" y="355" width="340" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="900" y="355" width="340" height="12" rx="5" fill="#666" stroke="#666" />
+<text x="1386" y="366" font-size="15" font-weight="700" text-anchor="end" fill="#222">200,000 t</text>
+<text x="754" y="402" font-size="15"  text-anchor="start" fill="#222">Dam</text>
+<rect x="900" y="391" width="340" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="900" y="391" width="0" height="12" rx="5" fill="#666" stroke="#666" />
+<text x="1386" y="402" font-size="15" font-weight="700" text-anchor="end" fill="#222">0 t</text>
+<text x="754" y="438" font-size="15"  text-anchor="start" fill="#222">Wind farm</text>
+<rect x="900" y="427" width="340" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="900" y="427" width="0" height="12" rx="5" fill="#666" stroke="#666" />
+<text x="1386" y="438" font-size="15" font-weight="700" text-anchor="end" fill="#222">0 t</text>
+<text x="754" y="494" font-size="17" font-weight="700" text-anchor="start" fill="#222">Budget over time</text>
+<rect x="754" y="510" width="632" height="200" rx="6" fill="#fafafa" stroke="#bbb" />
+<polyline points="764,530 920,562" fill="none" stroke="#444" stroke-width="3" />
+<polyline points="920,562 1376,690" fill="none" stroke="#444" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="780" y="580" font-size="14"  text-anchor="start" fill="#222">So far</text>
+<text x="1120" y="612" font-size="14"  text-anchor="start" fill="#222">If nothing changes</text>
+<text x="754" y="744" font-size="14"  text-anchor="start" fill="#222">Cheapest way to cut it now: run coal less when wind and water can cover demand.</text>
+<circle cx="30" cy="230" r="13" fill="#1769aa"/>
+<text x="30" y="235" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<circle cx="30" cy="376" r="13" fill="#1769aa"/>
+<text x="30" y="381" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<circle cx="30" cy="650" r="13" fill="#1769aa"/>
+<text x="30" y="655" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+<circle cx="730" cy="200" r="13" fill="#1769aa"/>
+<text x="730" y="205" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">4</text>
+<circle cx="730" cy="356" r="13" fill="#1769aa"/>
+<text x="730" y="361" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">5</text>
+</svg>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "parameterSet": "design-v0.3-seed",
+  "parameterSet": "design-v0.4-seed",
   "status": "game-design assumptions; not tested",
   "notes": "Apply these overlays to a common simulation; preserve hourly energy conservation and emissions coefficients.",
   "modes": [
@@ -19,7 +19,8 @@
       "maintenance": "off",
       "projectDelay": "fixed",
       "financing": "upfront",
-      "grid": "copper_plate"
+      "grid": "copper_plate",
+      "sitingSeverity": 0.25
     },
     {
       "id": "secondary",
@@ -36,7 +37,8 @@
       "maintenance": "automatic",
       "projectDelay": "announced",
       "financing": "upfront",
-      "grid": "copper_plate"
+      "grid": "copper_plate",
+      "sitingSeverity": 0.5
     },
     {
       "id": "college",
@@ -53,7 +55,8 @@
       "maintenance": "player_scheduled",
       "projectDelay": "seeded_triangular",
       "financing": "staged_with_loans",
-      "grid": "limited_interconnection"
+      "grid": "limited_interconnection",
+      "sitingSeverity": 1
     },
     {
       "id": "university",
@@ -70,7 +73,22 @@
       "maintenance": "condition_based",
       "projectDelay": "phase_correlated",
       "financing": "financed_staged",
-      "grid": "zonal"
+      "grid": "zonal",
+      "sitingSeverity": 2
     }
-  ]
+  ],
+  "siting": {
+    "status": "game assumption",
+    "fair": {
+      "extraCost": 0.15,
+      "extraTime": 0.15,
+      "extraBreakdown": 0.5
+    },
+    "poor": {
+      "extraCost": 0.5,
+      "extraTime": 0.5,
+      "extraBreakdown": 2
+    },
+    "hotDryOutputLossWithoutWater": 0.4
+  }
 }

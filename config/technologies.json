@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "parameterSet": "design-v0.3-seed",
+  "parameterSet": "design-v0.4-seed",
   "status": "provisional; not normalized or playtested",
   "currency": "USD",
   "referenceCostYear": 2025,
@@ -9,7 +9,7 @@
     "Legacy coal O&M uses 2023 USD; nuclear fuel proxy uses 2024 USD.",
     "Outage targets are synthetic calibration priors, not per-hour failure probabilities. Repair duration and scheduled maintenance are assumptions. See design §7 and references §20.",
     "Wind/solar availability must not be double counted with a calibrated weather profile.",
-    "No construction of legacy coal; offshore wind is an extension."
+    "Legacy coal is inherited only; new coal uses the 2023 USD reference plant. Offshore wind is an extension."
   ],
   "fuel": {
     "naturalGasUSDPerMMBtu": 3.85,
@@ -157,6 +157,23 @@
       "purchasable": true,
       "energyCapacityMWh": 200,
       "roundTripEfficiency": 0.85
+    },
+    {
+      "id": "coal",
+      "label": "New coal",
+      "ratedMW": 100,
+      "overnightUSDPerKW": 4103,
+      "leadYears": 4,
+      "fixedOMUSDPerKWYear": 61.6,
+      "variableOMUSDPerMWh": 6.4,
+      "heatRateMMBtuPerMWh": 8.638,
+      "operationalCO2TonnesPerMWh": 0.829,
+      "forcedUnavailabilityTarget": 0.11,
+      "meanRepairHours": 100,
+      "plannedOutageHours": 672,
+      "maintenanceIntervalMonths": 12,
+      "source": "R2,R3,R6,R15",
+      "purchasable": true
     },
     {
       "id": "legacy_coal",

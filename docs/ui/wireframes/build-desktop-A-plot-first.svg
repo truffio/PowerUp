@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1440" height="900" fill="#f6f6f6"/>
+<svg x="0" y="76" width="960" height="824" viewBox="0 0 960 824"><g>
+<rect x="0" y="0" width="1600" height="1000" rx="0" fill="#e6e6e6" stroke="none" />
+<polygon points="0,0 330,0 300,120 210,190 0,170" fill="#cfcfcf" stroke="#777"/>
+<text x="70" y="80" font-size="15"  text-anchor="start" fill="#444">Reservoir</text>
+<text x="70" y="102" font-size="15" font-weight="700" text-anchor="start" fill="#222">68% full, falling</text>
+<polyline points="270,200 330,300 420,440 600,520 860,560 1080,700 1200,820" fill="none" stroke="#c4c4c4" stroke-width="34" />
+<rect x="205" y="165" width="110" height="50" rx="6" fill="#aaa" stroke="#777" />
+<text x="260" y="196" font-size="14" font-weight="700" text-anchor="middle" fill="#222">Dam 40 MW</text>
+<rect x="690" y="330" width="150" height="70" rx="6" fill="#8c8c8c" stroke="#444" />
+<text x="765" y="361" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">Coal plant</text>
+<text x="765" y="382" font-size="14"  text-anchor="middle" fill="#fff">30 MW</text>
+<polyline points="315,190 690,350" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="840,350 960,290" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polygon points="960,246 982,230 1004,246" fill="#999" stroke="#777"/>
+<rect x="964" y="246" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1020,231 1042,215 1064,231" fill="#999" stroke="#777"/>
+<rect x="1024" y="231" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1085,256 1107,240 1129,256" fill="#999" stroke="#777"/>
+<rect x="1089" y="256" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="970,306 992,290 1014,306" fill="#999" stroke="#777"/>
+<rect x="974" y="306" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1035,296 1057,280 1079,296" fill="#999" stroke="#777"/>
+<rect x="1039" y="296" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1100,316 1122,300 1144,316" fill="#999" stroke="#777"/>
+<rect x="1104" y="316" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1160,266 1182,250 1204,266" fill="#999" stroke="#777"/>
+<rect x="1164" y="266" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<polygon points="1150,336 1172,320 1194,336" fill="#999" stroke="#777"/>
+<rect x="1154" y="336" width="36" height="24" rx="1" fill="#fff" stroke="#777" />
+<text x="1060" y="372" font-size="15" font-weight="700" text-anchor="middle" fill="#222">Town: 82 MW used</text>
+<rect x="560" y="70" width="150" height="74" rx="10" fill="#bdbdbd" stroke="#666" stroke-dasharray="7 5"/>
+<text x="635" y="101" font-size="15" font-weight="700" text-anchor="middle" fill="#222">North Ridge</text>
+<text x="635" y="123" font-size="14"  text-anchor="middle" fill="#333">Wind 12 of 30 MW</text>
+<rect x="900" y="60" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="975" y="91" font-size="15" font-weight="700" text-anchor="middle" fill="#222">East Ridge</text>
+<text x="975" y="113" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="330" y="330" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="405" y="361" font-size="15" font-weight="700" text-anchor="middle" fill="#222">River Gorge</text>
+<text x="405" y="383" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="620" y="560" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#000" stroke-width="4"/>
+<text x="695" y="591" font-size="15" font-weight="700" text-anchor="middle" fill="#222">South Meadow</text>
+<text x="695" y="613" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="90" y="560" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="165" y="591" font-size="15" font-weight="700" text-anchor="middle" fill="#222">Old Quarry</text>
+<text x="165" y="613" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="420" y="470" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="495" y="501" font-size="15" font-weight="700" text-anchor="middle" fill="#222">Riverside Flats</text>
+<text x="495" y="523" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="1010" y="400" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="1085" y="431" font-size="15" font-weight="700" text-anchor="middle" fill="#222">Town Edge</text>
+<text x="1085" y="453" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+<rect x="70" y="270" width="150" height="74" rx="10" fill="#f4f4f4" stroke="#666" stroke-dasharray="7 5"/>
+<text x="145" y="301" font-size="15" font-weight="700" text-anchor="middle" fill="#222">Forest Slope</text>
+<text x="145" y="323" font-size="14"  text-anchor="middle" fill="#333">Free plot</text>
+</g></svg>
+<rect x="0" y="0" width="1440" height="76" rx="0" fill="#fff" stroke="#777" />
+<text x="20" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">12 October, Year 2</text>
+<text x="20" y="56" font-size="14"  text-anchor="start" fill="#222">18:00 · autumn, light wind</text>
+<rect x="230" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="252" y="43" font-size="15"  text-anchor="middle" fill="#222">❚❚</text>
+<rect x="278" y="16" width="44" height="44" rx="8" fill="#444" stroke="#444" />
+<text x="300" y="43" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">1×</text>
+<rect x="326" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="348" y="43" font-size="15"  text-anchor="middle" fill="#222">2×</text>
+<rect x="374" y="16" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="396" y="43" font-size="15"  text-anchor="middle" fill="#222">3×</text>
+<text x="486" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">✓ Demand met</text>
+<text x="486" y="56" font-size="14"  text-anchor="start" fill="#222">Needs 82 · supplied 82 MW</text>
+<text x="750" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">Cash $38M</text>
+<text x="750" y="56" font-size="14"  text-anchor="start" fill="#222">Next: about $18M, 1 Jan</text>
+<text x="1020" y="32" font-size="16" font-weight="700" text-anchor="start" fill="#222">Carbon left 1.8 Mt</text>
+<rect x="1020" y="44" width="200" height="12" rx="5" fill="#eee" stroke="#777" />
+<rect x="1020" y="44" width="172" height="12" rx="5" fill="#666" stroke="#666" />
+<rect x="1300" y="16" width="120" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="1360" y="43" font-size="15"  text-anchor="middle" fill="#222">Menu</text>
+<rect x="960" y="76" width="480" height="824" rx="0" fill="#fff" stroke="#777" />
+<text x="980" y="112" font-size="20" font-weight="700" text-anchor="start" fill="#222">Build on South Meadow</text>
+<rect x="1376" y="86" width="48" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="1400" y="113" font-size="15"  text-anchor="middle" fill="#222">✕</text>
+<text x="980" y="138" font-size="14"  text-anchor="start" fill="#222">Open land · room for 80 MW · sun: best · wind: fair · no river</text>
+<text x="984" y="170" font-size="13"  text-anchor="start" fill="#555">Type</text>
+<text x="1054" y="170" font-size="13"  text-anchor="start" fill="#555">Size</text>
+<text x="1122" y="170" font-size="13"  text-anchor="start" fill="#555">Site</text>
+<text x="1210" y="170" font-size="13"  text-anchor="start" fill="#555">Price</text>
+<text x="1284" y="170" font-size="13"  text-anchor="start" fill="#555">Ready in</text>
+<text x="1368" y="170" font-size="13"  text-anchor="start" fill="#555">CO₂</text>
+<rect x="972" y="180" width="456" height="42" rx="5" fill="#ddd" stroke="#000" />
+<text x="984" y="206" font-size="14" font-weight="700" text-anchor="start" fill="#222">Solar</text>
+<text x="1054" y="206" font-size="14"  text-anchor="start" fill="#222">20 MW</text>
+<text x="1122" y="206" font-size="14"  text-anchor="start" fill="#222">★★★ Good</text>
+<text x="1210" y="206" font-size="14"  text-anchor="start" fill="#222">$19M</text>
+<text x="1284" y="206" font-size="14"  text-anchor="start" fill="#222">1 year</text>
+<text x="1368" y="206" font-size="14"  text-anchor="start" fill="#222">None</text>
+<rect x="972" y="228" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="254" font-size="14" font-weight="700" text-anchor="start" fill="#222">Wind</text>
+<text x="1054" y="254" font-size="14"  text-anchor="start" fill="#222">30 MW</text>
+<text x="1122" y="254" font-size="14"  text-anchor="start" fill="#222">★★ Fair</text>
+<text x="1210" y="254" font-size="14"  text-anchor="start" fill="#222">$35M</text>
+<text x="1284" y="254" font-size="14"  text-anchor="start" fill="#222">1 yr 7 mo</text>
+<text x="1368" y="254" font-size="14"  text-anchor="start" fill="#222">None</text>
+<rect x="972" y="276" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="302" font-size="14" font-weight="700" text-anchor="start" fill="#222">Battery</text>
+<text x="1054" y="302" font-size="14"  text-anchor="start" fill="#222">50 MW</text>
+<text x="1122" y="302" font-size="14"  text-anchor="start" fill="#222">★★★ Good</text>
+<text x="1210" y="302" font-size="14"  text-anchor="start" fill="#222">$49M</text>
+<text x="1284" y="302" font-size="14"  text-anchor="start" fill="#222">6 months</text>
+<text x="1368" y="302" font-size="14"  text-anchor="start" fill="#222">None</text>
+<rect x="972" y="324" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="350" font-size="14" font-weight="700" text-anchor="start" fill="#222">Gas</text>
+<text x="1054" y="350" font-size="14"  text-anchor="start" fill="#222">100 MW</text>
+<text x="1122" y="350" font-size="14"  text-anchor="start" fill="#222">★★ Fair</text>
+<text x="1210" y="350" font-size="14"  text-anchor="start" fill="#222">$73M</text>
+<text x="1284" y="350" font-size="14"  text-anchor="start" fill="#222">1 yr 7 mo</text>
+<text x="1368" y="350" font-size="14"  text-anchor="start" fill="#222">Medium</text>
+<rect x="972" y="372" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="398" font-size="14" font-weight="700" text-anchor="start" fill="#222">Dam</text>
+<text x="1054" y="398" font-size="14"  text-anchor="start" fill="#222">50 MW</text>
+<text x="1122" y="398" font-size="14"  text-anchor="start" fill="#222">★ Poor</text>
+<text x="1210" y="398" font-size="14"  text-anchor="start" fill="#222">$120M</text>
+<text x="1284" y="398" font-size="14"  text-anchor="start" fill="#222">2 yr 3 mo</text>
+<text x="1368" y="398" font-size="14"  text-anchor="start" fill="#222">None</text>
+<rect x="972" y="420" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="446" font-size="14" font-weight="700" text-anchor="start" fill="#222">New coal</text>
+<text x="1054" y="446" font-size="14"  text-anchor="start" fill="#222">100 MW</text>
+<text x="1122" y="446" font-size="14"  text-anchor="start" fill="#222">★★ Fair</text>
+<text x="1210" y="446" font-size="14"  text-anchor="start" fill="#222">$277M</text>
+<text x="1284" y="446" font-size="14"  text-anchor="start" fill="#222">2 yr 1 mo</text>
+<text x="1368" y="446" font-size="14"  text-anchor="start" fill="#222">High</text>
+<rect x="972" y="468" width="456" height="42" rx="5" fill="#fff" stroke="#aaa" />
+<text x="984" y="494" font-size="14" font-weight="700" text-anchor="start" fill="#222">Nuclear</text>
+<text x="1054" y="494" font-size="14"  text-anchor="start" fill="#222">300 MW</text>
+<text x="1122" y="494" font-size="14"  text-anchor="start" fill="#222">★ Poor</text>
+<text x="1210" y="494" font-size="14"  text-anchor="start" fill="#222">$2,157M</text>
+<text x="1284" y="494" font-size="14"  text-anchor="start" fill="#222">3 yr 5 mo</text>
+<text x="1368" y="494" font-size="14"  text-anchor="start" fill="#222">None</text>
+<rect x="972" y="530" width="456" height="270" rx="6" fill="#f4f4f4" stroke="#777" />
+<text x="990" y="560" font-size="18" font-weight="700" text-anchor="start" fill="#222">Solar, 20 MW</text>
+<text x="990" y="586" font-size="14"  text-anchor="start" fill="#222">Price $29.7M, government pays $10.4M, you pay $19.3M</text>
+<text x="990" y="610" font-size="14"  text-anchor="start" fill="#222">Running cost about $0.5M a year</text>
+<text x="990" y="634" font-size="14"  text-anchor="start" fill="#222">Makes about 35,000 MWh a year. Nothing at night.</text>
+<text x="990" y="670" font-size="15" font-weight="700" text-anchor="start" fill="#222">How many?</text>
+<rect x="1090" y="645" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="1112" y="672" font-size="15"  text-anchor="middle" fill="#222">−</text>
+<text x="1160" y="673" font-size="18" font-weight="700" text-anchor="middle" fill="#222">1</text>
+<rect x="1186" y="645" width="44" height="44" rx="8" fill="#fff" stroke="#444" />
+<text x="1208" y="672" font-size="15"  text-anchor="middle" fill="#222">+</text>
+<text x="1246" y="673" font-size="14"  text-anchor="start" fill="#222">up to 4 here</text>
+<text x="990" y="720" font-size="15" font-weight="700" text-anchor="start" fill="#222">Cash after building: $19M</text>
+<text x="990" y="744" font-size="15" font-weight="700" text-anchor="start" fill="#222">Opens: 12 October, Year 3</text>
+<text x="990" y="778" font-size="14"  text-anchor="start" fill="#222">ⓘ Good match: sunny, open ground.</text>
+<rect x="972" y="820" width="456" height="56" rx="8" fill="#444" stroke="#444" />
+<text x="1200" y="853" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">Build solar for $19M</text>
+<circle cx="620" cy="636" r="13" fill="#1769aa"/>
+<text x="620" y="641" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<circle cx="972" cy="180" r="13" fill="#1769aa"/>
+<text x="972" y="185" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<circle cx="972" cy="530" r="13" fill="#1769aa"/>
+<text x="972" y="535" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+<circle cx="1330" cy="667" r="13" fill="#1769aa"/>
+<text x="1330" y="672" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">4</text>
+<circle cx="972" cy="820" r="13" fill="#1769aa"/>
+<text x="972" y="825" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">5</text>
+</svg>
