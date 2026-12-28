@@ -1,0 +1,27 @@
+.charts-card { display: grid; gap: 0.5rem; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.charts-head { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; }
+.charts-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.charts-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.charts-swatch { width: 1.5rem; height: 1rem; flex: none; }
+.charts-time { position: relative; min-width: 0; }
+.charts-probe { position: absolute; width: 1rem; height: 0; visibility: hidden; }
+.charts-box { width: 100%; overflow: hidden; touch-action: pan-y; }
+.charts-box svg { display: block; cursor: crosshair; }
+.charts-box text { font-size: 0.8rem; fill: var(--moss); }
+.charts-box text.charts-name { fill: var(--pine); font-weight: 700; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; }
+.charts-grid { stroke: var(--line); stroke-width: 1; }
+.charts-line { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: butt; }
+.charts-dot { stroke: white; stroke-width: 2; }
+.charts-cursor { stroke: var(--moss); stroke-width: 1; }
+.charts-column { stroke: white; stroke-width: 1; }
+.charts-band { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.charts-stripe { fill: none; stroke: var(--danger); stroke-width: 1; stroke-opacity: 0.35; }
+.charts-flag { fill: var(--danger); stroke: white; stroke-width: 1; }
+.charts-box text.charts-flag-mark { fill: white; font-weight: 800; font-size: 0.65rem; }
+.charts-reading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; background: var(--mist); border-radius: var(--radius); padding: 0.25rem; }
+.charts-reading p { text-align: center; font-size: 0.95rem; }
+.charts-scroll { overflow: auto; max-height: 20rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.charts-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.charts-table th, .charts-table td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); text-align: right; }
+.charts-table th:first-child { text-align: left; }
+.charts-table thead th { position: sticky; top: 0; background: var(--mist); }

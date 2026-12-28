@@ -1,0 +1,12 @@
+/* The goals wireframe is a narrower box than the other wide screens. */
+.app-panel.wide:has(.goals-root) { width: min(44rem, calc(100% - 2rem)); }
+.goals-root { display: grid; gap: 1rem; min-width: 0; }
+.goals-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+.goals-goal { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.75rem; align-items: center; border: 1.5px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.85rem; background: white; }
+.goals-goal.goals-met { background: var(--good-pale); border-color: var(--good); }
+.goals-mark { font-size: 1.6rem; font-weight: 700; text-align: center; color: var(--danger); }
+.goals-met .goals-mark { color: var(--good); }
+.goals-months { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.35rem; }
+.goals-months li { border: 1.5px solid var(--moss); border-radius: 0.4rem; text-align: center; padding: 0.3rem 0; font-size: 0.85rem; color: var(--moss); }
+.goals-months li.goals-done { background: var(--pine); border-color: var(--pine); color: white; font-weight: 700; }
+@media (max-width: 32rem) { .goals-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
