@@ -1,0 +1,21 @@
+.app-panel.wide.menu-panel { width: min(56rem, calc(100% - 2rem)); }
+.menu-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.5rem; align-items: start; }
+.menu-section { display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+.menu-saving { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.menu-saving > .button { flex: 1 1 auto; }
+.menu-wide { flex-basis: 100%; }
+.menu-name { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }
+.menu-name label { flex: 1 1 12rem; display: grid; gap: 0.25rem; }
+.menu-name input { min-height: var(--tap); width: 100%; padding: 0.5rem 0.75rem; border: 1.5px solid var(--moss); border-radius: var(--radius); background: white; }
+.menu-settings { list-style: none; margin: 0; padding: 0; }
+.menu-settings li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+/* A switch: the knob's side and the word both say which way it is. */
+.menu-switch { width: 6rem; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-inline: 0.75rem; }
+.menu-knob { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid currentColor; }
+.menu-switch[aria-checked='true'] { background: var(--pine); border-color: var(--pine); color: white; flex-direction: row-reverse; }
+.menu-switch[aria-checked='true']:hover { background: var(--pine); }
+.menu-switch[aria-checked='true'] .menu-knob { background: currentColor; }
+.menu-leaving { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+.menu-footnotes { display: grid; gap: 0.25rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.menu-key { display: inline-block; margin-right: 0.9rem; white-space: nowrap; }
+.menu-key kbd { font: inherit; font-weight: 700; padding: 0 0.35rem; border: 1px solid var(--line); border-radius: 0.3rem; background: white; }

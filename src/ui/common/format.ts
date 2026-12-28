@@ -25,6 +25,18 @@ export function tonnes(value: number): string {
 export function megatonnes(value: number): string { return `${number(value / 1e6, value < 100_000 ? 2 : 1)} Mt`; }
 /** `12 October, Year 2`. */
 export function longDate(hour: number): string { const d = dateOf(hour); return `${d.day} ${MONTHS[d.month - 1]}, Year ${d.year}`; }
+/** `Year 2, 12 October`. */
+export function yearDate(hour: number): string { const d = dateOf(hour); return `Year ${d.year}, ${d.day} ${MONTHS[d.month - 1]}`; }
+/** How long ago a moment was, from two real-world times in milliseconds: `a minute ago`, `yesterday`. */
+export function ago(then: number, now: number = Date.now()): string {
+  const minutes = Math.floor((now - then) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return minutes === 1 ? 'a minute ago' : `${minutes} minutes ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? 'an hour ago' : `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? 'yesterday' : `${number(days)} days ago`;
+}
 /** `1 Jan`. */
 export function shortDate(hour: number): string { const d = dateOf(hour); return `${d.day} ${MONTHS[d.month - 1].slice(0, 3)}`; }
 /** `June, Year 3`. */

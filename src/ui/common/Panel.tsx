@@ -8,18 +8,20 @@ interface PanelProps {
   layout?: 'side' | 'wide';
   footer?: ReactNode;
   onClose?: () => void;
+  /** An extra class name, so a screen can adjust its own frame. */
+  className?: string;
   children: ReactNode;
 }
 
 /** Frame shared by every screen that opens over the map. Positioned by `.app-panel` in App.css. */
-export function Panel({ title, subtitle, layout = 'side', footer, onClose, children }: PanelProps) {
+export function Panel({ title, subtitle, layout = 'side', footer, onClose, className, children }: PanelProps) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const go = useUi((ui) => ui.go);
   // Moves screen readers and the keyboard into the panel when it opens.
   useEffect(() => heading.current?.focus(), []);
   return (
-    <section className={`panel app-panel ${layout}`} aria-labelledby={headingId}>
+    <section className={`panel app-panel ${layout}${className ? ` ${className}` : ''}`} aria-labelledby={headingId}>
       <header className="panel-head">
         <div>
           <h2 id={headingId} ref={heading} tabIndex={-1} style={{ outline: 'none' }}>{title}</h2>

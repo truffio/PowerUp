@@ -1,0 +1,8 @@
+/* Also used on the start screen. */
+.menu-saves { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.menu-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.menu-save.damaged { border-style: dashed; }
+.menu-save-what { flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; }
+.menu-save-buttons { display: flex; gap: 0.5rem; }
+.menu-save-confirm { flex-basis: 100%; }
+.menu-damaged { color: var(--danger); }
