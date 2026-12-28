@@ -1,0 +1,38 @@
+/* The tutorial card and tips sit bottom left, clear of the top bar, the bottom buttons and side screens. */
+.learn-card {
+  position: absolute; z-index: 30; left: 1rem; bottom: var(--learn-foot, 5.75rem); width: min(23rem, calc(100% - 2rem));
+  max-height: calc(100% - var(--bar, 4.75rem) - var(--learn-foot, 5.75rem) - 0.5rem); overflow-y: auto;
+  display: grid; gap: 0.5rem; padding: 0.85rem 1rem; background: var(--snow); border: 3px solid var(--pine); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.learn-card p + p, .learn-card h3 + p { margin-top: 0.35rem; }
+.learn-card h3 { margin-top: 0.25rem; }
+.learn-card .learn-result { margin-top: 0.25rem; }
+/* The buttons stay in view when the card has to scroll. */
+.learn-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; bottom: -0.85rem; margin-bottom: -0.85rem; padding-block: 0.25rem 0.85rem; background: var(--snow); }
+
+/* As in the wireframe: beside South Meadow. */
+@media (orientation: landscape) and (min-width: 64.0625rem) {
+  .learn-tutorial[data-target='south-meadow'] { left: 56%; }
+}
+/* Upright and narrow screens: South Meadow is low on the map, so the card goes above it. */
+@media (max-width: 64rem), (orientation: portrait) {
+  .learn-tutorial[data-target='south-meadow'] { top: calc(var(--bar, 4.75rem) + 0.5rem); bottom: auto; max-height: 40%; }
+  /* A sheet covers the lower 62%: stay above it. */
+  .app:has(.app-panel.side) .learn-card { top: calc(var(--bar, 4.75rem) + 0.5rem); bottom: auto; width: calc(100% - 2rem); max-height: calc(38% - var(--bar, 4.75rem) - 1rem); }
+}
+/* A wide screen leaves room below it for the tutorial. */
+.app:has(.learn-card) .app-panel.wide { max-height: calc(100% - var(--bar, 4.75rem) - 17.5rem); }
+.app:has(.app-panel.wide) .learn-card { bottom: 0.5rem; max-height: 15rem; width: calc(100% - 2rem); max-width: 66rem; left: 50%; translate: -50% 0; }
+
+.learn-search { width: 100%; min-height: var(--tap); padding: 0.5rem 0.85rem; border: 1.5px solid var(--moss); border-radius: var(--radius); background: white; }
+.learn-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.learn-open { display: grid; gap: 0.5rem; justify-items: start; }
+.learn-open h3 { justify-self: stretch; }
+.learn-title { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; min-height: var(--tap); text-align: left; }
+.learn-open .learn-title { border: 0; background: none; padding: 0; font-weight: 700; cursor: pointer; }
+.learn-figures { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+.learn-figures li { border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.learn-label { font-size: 0.9rem; font-weight: 700; }
+.learn-reference { font-weight: 400; color: var(--lake-dark); }
+.learn-links a { color: var(--lake-dark); overflow-wrap: anywhere; }
+.learn-links li { padding-block: 0.35rem; }
