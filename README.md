@@ -6,7 +6,7 @@ PowerUp (working game title: Power Balance) is an educational energy-transition 
 
 **Play it:** https://truffio.github.io/PowerUp/
 
-The first playable version, Alpine River Valley at Elementary level, is being tested and balanced on the `dev` branch. Every push to `dev` that passes the checks is published to that page.
+The first playable version, Alpine River Valley at Elementary level, is playable from start to finish. It still needs checks by people, on real tablets and with children: see the manual checklist in [test procedures](docs/test-procedures.md). Development happens on the `dev` branch. Every push to `dev` that passes the checks is published to that page.
 
 To run it on your computer: `npm install`, then `npm run dev`.
 

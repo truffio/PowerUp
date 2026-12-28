@@ -76,6 +76,18 @@ Each objective states what must be shown to a player, then how it is checked. **
 | TO-46.1 | #46 | A game can be kept as a file | Save to a file, open it, compare. A damaged file gives a clear message and changes nothing | E2E |
 | TO-47.1 | #47 | Movement can be reduced | With the device preference on, the setting starts on. Switch it, reload: it is remembered and decoration stops | E2E |
 
+## Results, 2026-12-28
+
+Commit `a6ec406`. All E2E and Sim procedures above pass.
+
+- `npm run check`: 419 tests.
+- `npm run test:e2e`: 70 runs on Chromium, at 1440x900, 1180x820 and 820x1180.
+- `npm run test:balance`: 25 tests.
+
+The first run of the browser tests found six faults, in TO-16.1, 20.1, 30.1, 39.1 and 40.1 (two). They are fixed. TO-34.1 checks notice in game days: at 3x the last warning before a shortage defeat can be under a second.
+
+Not checked: other browsers, real tablets, the sounds by ear, and screen readers in use. The manual checklist below has not been started.
+
 ## Manual checklist
 
 - [ ] Play 20 minutes on a real iPad and a real Android tablet: smooth, comfortable to tap, no accidental page zoom.

@@ -1,3 +1,9 @@
-# Validation
+# Tests
 
-Implementation pending. Start from the numbered acceptance requirements (PB-001–PB-021) in `docs/game-design-specification.md`. Include deterministic replay, energy conservation, outage occupancy, carbon and economy reconciliation, and scenario solvability tests.
+| Command | What it checks |
+|---|---|
+| `npm run check` | Types, code rules, unit tests and the build. Runs before every publication |
+| `npm run test:e2e` | The game in a real browser, on desktop and tablet sizes. First time: `npx playwright install chromium` |
+| `npm run test:balance` | Whole games by scripted players over 20 weather patterns |
+
+What each feature must show, and the latest results: [test procedures](../docs/test-procedures.md).
