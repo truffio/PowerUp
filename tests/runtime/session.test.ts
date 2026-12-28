@@ -141,8 +141,10 @@ describe('requests', () => {
   it('undoes a command that fails halfway', async () => {
     const game = setUp({ engine: { ...tinyEngine, runCommand: (state) => { state.money.cashUSD = 0; throw new Error('bug'); } } });
     await game.session.handle({ op: 'newGame' });
+    const before = (await game.state()).money.cashUSD;
+    expect(before).toBeGreaterThan(0);
     await expect(game.session.handle(setLimit(1))).rejects.toThrow();
-    expect((await game.state()).money.cashUSD).toBe(cfg.initialCashUSD);
+    expect((await game.state()).money.cashUSD).toBe(before);
   });
 
   it('keeps the last good autosave when the simulation breaks', async () => {
