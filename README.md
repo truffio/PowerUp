@@ -4,7 +4,11 @@ PowerUp (working game title: Power Balance) is an educational energy-transition 
 
 ## Project status
 
-Design and simulation planning. No playable application has been implemented yet.
+**Play it:** https://truffio.github.io/PowerUp/
+
+The first playable version, Alpine River Valley at Elementary level, is being tested and balanced on the `dev` branch. Every push to `dev` that passes the checks is published to that page.
+
+To run it on your computer: `npm install`, then `npm run dev`.
 
 - [Game design specification](docs/game-design-specification.md): complete game mechanics, five geographical scenarios, four education-based difficulty tiers, researched reference parameters and acceptance requirements.
 - [`config/`](config/): starter simulation parameter data, derived from the specification.
