@@ -1,0 +1,34 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useUi } from '../../contract/uiState';
+
+interface PanelProps {
+  title: string;
+  subtitle?: ReactNode;
+  /** `side` sits beside the map (a sheet at the bottom on narrow or upright screens); `wide` covers it. */
+  layout?: 'side' | 'wide';
+  footer?: ReactNode;
+  onClose?: () => void;
+  children: ReactNode;
+}
+
+/** Frame shared by every screen that opens over the map. Positioned by `.app-panel` in App.css. */
+export function Panel({ title, subtitle, layout = 'side', footer, onClose, children }: PanelProps) {
+  const headingId = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const go = useUi((ui) => ui.go);
+  // Moves screen readers and the keyboard into the panel when it opens.
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <section className={`panel app-panel ${layout}`} aria-labelledby={headingId}>
+      <header className="panel-head">
+        <div>
+          <h2 id={headingId} ref={heading} tabIndex={-1} style={{ outline: 'none' }}>{title}</h2>
+          {subtitle !== undefined && <p className="muted">{subtitle}</p>}
+        </div>
+        <button type="button" className="button" aria-label={`Close ${title}`} onClick={onClose ?? (() => go(null))}>✕</button>
+      </header>
+      <div className="panel-body">{children}</div>
+      {footer !== undefined && <footer className="panel-foot">{footer}</footer>}
+    </section>
+  );
+}

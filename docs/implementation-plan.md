@@ -24,6 +24,7 @@ The specification leaves these open. They are game assumptions, stored in `confi
 | Dam away from a river | Can be built, produces nothing |
 | Plant larger than the plot | Shown with the reason, cannot be bought (D-05: "with enough space") |
 | Speeds | 6, 24 and 168 simulated hours per second |
+| Choices on a plot | Eight: the seven in the wireframe plus the gas peaker, which the agreed Alpine data also rates |
 | Winning reserve test | A simulated run of difficult days for each month of the coming year, using dependable supply only |
 | Map art | Original drawn artwork. The concept board has five plots and a gas plant, but the map needs eight plots and a coal plant |
 
@@ -76,9 +77,9 @@ flowchart LR
 | ID | Task | Wave | Depends on | Model, effort | Features |
 |---|---|---|---|---|---|
 | T0 | Foundation and contract | 0 | – | Opus, high (coordinator) | all |
-| T1 | Physical simulation: calendar, weather, demand, dispatch, storage, water | 1 | T0 | Opus, high | #17, #22, #23, #29 |
-| T2 | Rules: building, money, carbon, goals, alerts, forecast | 1 | T0 | Opus, high | #18–#21, #25, #27, #29–#35, #45 |
-| T3 | Runtime: worker, speed control, saves, files | 1 | T0 | Opus, medium | #24, #26, #38, #46 |
+| T1 | Physical simulation: weather, dispatch, storage, water, supply forecast | 1 | T0 | Opus, high | #17, #22, #23, #25, #29 |
+| T2 | Rules: building, money, carbon, goals, alerts, history | 1 | T0 | Opus, high | #18–#21, #25–#27, #29–#35, #45 |
+| T3 | Runtime: worker, speed control, saves, files | 1 | T0 | Opus, medium | #24, #38, #46 |
 | T4 | Map: drawn valley, plots, stations, day and night, shortages | 1 | T0 | Opus, medium | #15, #17, #19, #28, #39, #40, #47 |
 | T5 | Start screen, top bar, alerts, menu, settings, shortcuts | 1 | T0 | Sonnet, high | #14, #16, #24, #27, #28, #38–#40, #46, #47 |
 | T6 | Build panel, poor-site warning, station panel | 1 | T0 | Sonnet, high | #15, #18–#23 |

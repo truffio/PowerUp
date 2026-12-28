@@ -1,0 +1,52 @@
+/* Alpine valley: snow-white panels, pine ink, lake blue for actions, lamp yellow for power. */
+:root {
+  --snow: #fbfdfc; --mist: #e8f0ee; --line: #b9c9c6;
+  --pine: #17332f; --moss: #4a625d;
+  --lake: #0f5f8c; --lake-dark: #0a4567; --lake-pale: #dceef7;
+  --lamp: #ffc83d; --good: #1f6b3a; --good-pale: #dff2e4;
+  --warn: #7a4b00; --warn-pale: #fff0cc; --danger: #a3261b; --danger-pale: #fde4e0;
+  /* Energy sources. Charts must also use a pattern, label or line style. */
+  --solar: #e0a100; --onshore_wind: #3f9fb5; --offshore_wind: #2c7f94; --hydro: #1d64a8; --gas_cc: #a86f4a; --gas_peaker: #c48a63;
+  --nuclear_smr: #7b5ea7; --battery: #3d9a5f; --coal: #3a3a3f; --legacy_coal: #55565c;
+  --tap: 2.75rem; --radius: 0.75rem;
+  --shadow: 0 0.25rem 1rem rgb(23 51 47 / 18%);
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  color: var(--pine);
+}
+html { font-size: 100%; }
+html[data-text='bigger'] { font-size: 125%; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #cfe3df; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.3rem; line-height: 1.2; }
+h3 { font-size: 1.05rem; line-height: 1.25; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--lake); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--moss); }
+
+.button {
+  min-height: var(--tap); min-width: var(--tap); padding: 0.5rem 1rem; border: 1.5px solid var(--moss); border-radius: var(--radius);
+  background: var(--snow); font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.button:hover:not(:disabled) { background: var(--mist); }
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+.button.primary { background: var(--lake); border-color: var(--lake); color: white; }
+.button.primary:hover:not(:disabled) { background: var(--lake-dark); }
+.button.danger { border-color: var(--danger); color: var(--danger); }
+.button[aria-pressed='true'] { background: var(--pine); border-color: var(--pine); color: white; }
+
+.panel { display: flex; flex-direction: column; background: var(--snow); box-shadow: var(--shadow); min-height: 0; }
+.panel-head { display: flex; align-items: start; justify-content: space-between; gap: 0.75rem; padding: 1rem 1rem 0.5rem; }
+.panel-body { padding: 0.5rem 1rem 1rem; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 1rem; align-content: start; }
+.panel-foot { padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--line); display: flex; gap: 0.75rem; }
+.panel-foot > .button { flex: 1; }
+
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1rem; background: white; }
+.note { border-radius: var(--radius); padding: 0.75rem 1rem; background: var(--lake-pale); }
+.note.good { background: var(--good-pale); } .note.warning { background: var(--warn-pale); } .note.danger { background: var(--danger-pale); }
+[data-highlight='true'] { outline: 4px solid var(--lamp); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movement='less']) .panel { animation: rise 160ms ease-out; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(0.5rem); } }

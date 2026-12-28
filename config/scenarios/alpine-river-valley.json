@@ -227,7 +227,10 @@
         "coal": "poor",
         "battery": "fair"
       },
-      "note": "Best wind in the valley"
+      "note": "Best wind in the valley",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     },
     {
       "id": "east-ridge",
@@ -248,7 +251,10 @@
         "coal": "poor",
         "battery": "fair"
       },
-      "note": "Good wind, seen from the town"
+      "note": "Good wind, seen from the town",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     },
     {
       "id": "river-gorge",
@@ -272,7 +278,10 @@
         "coal": "poor",
         "battery": "poor"
       },
-      "note": "The only other good dam site"
+      "note": "The only other good dam site",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     },
     {
       "id": "south-meadow",
@@ -293,7 +302,10 @@
         "coal": "fair",
         "battery": "good"
       },
-      "note": "Best sunshine"
+      "note": "Best sunshine",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     },
     {
       "id": "old-quarry",
@@ -314,7 +326,10 @@
         "coal": "fair",
         "battery": "good"
       },
-      "note": "Firm ground, already cleared"
+      "note": "Firm ground, already cleared",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     },
     {
       "id": "riverside-flats",
@@ -338,7 +353,10 @@
         "coal": "good",
         "battery": "poor"
       },
-      "note": "Cooling water, but it floods"
+      "note": "Cooling water, but it floods",
+      "coolingWater": true,
+      "floodRisk": true,
+      "nearHomes": false
     },
     {
       "id": "town-edge",
@@ -359,7 +377,10 @@
         "coal": "poor",
         "battery": "good"
       },
-      "note": "Close to homes and the grid"
+      "note": "Close to homes and the grid",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": true
     },
     {
       "id": "forest-slope",
@@ -380,7 +401,10 @@
         "coal": "poor",
         "battery": "poor"
       },
-      "note": "Steep, forested and hard to reach"
+      "note": "Steep, forested and hard to reach",
+      "coolingWater": false,
+      "floodRisk": false,
+      "nearHomes": false
     }
   ],
   "tierOverrides": {

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "game assumptions chosen for the first playable; not in the specification, open to change",
+  "purchase": {
+    "unitMW": { "hydro": 50 }
+  },
+  "cancel": { "refundShareOfRemainingWork": 0.8 },
+  "retire": { "shareOfFullPrice": 0.05, "legacyCoalUSD": 5000000 },
+  "mothball": { "fixedCostShare": 0.3, "reactivationDays": 30 },
+  "hotDrySpell": { "months": [6, 7, 8], "maximumCloudiness": 0.25 },
+  "defeat": {
+    "servedShareBelow": 0.9,
+    "rollingDays": 30,
+    "graceDays": 7,
+    "negativeCashDays": 30
+  },
+  "victory": { "monthsInARow": 12, "maximumTonnesPerMWh": 0.01 },
+  "warnings": {
+    "lowCashUSD": 3000000,
+    "carbonLeftShares": [0.5, 0.25, 0.1],
+    "lowReservoirShare": 0.25,
+    "servedShareBelow": 0.95
+  },
+  "speedsHoursPerSecond": [6, 24, 168]
+}

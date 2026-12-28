@@ -19,7 +19,7 @@ Each objective states what must be shown to a player, then how it is checked. **
 
 | ID | Feature | Objective | Procedure and expected result | How |
 |---|---|---|---|---|
-| TO-18.1 | #18 | Every technology can be compared on a plot | Open South Meadow. Seven choices show size, site, price, time and CO₂; those too big or too expensive say why | E2E |
+| TO-18.1 | #18 | Every technology can be compared on a plot | Open South Meadow. Eight choices show size, site, price, time and CO₂; those too big or too expensive say why | E2E |
 | TO-19.1 | #19 | A project is paid once, takes time, then produces | Build solar on South Meadow. Cash falls by the price shown; nothing is produced until the opening date; an alert announces it | E2E, Sim |
 | TO-19.2 | #19 | Refused projects cost nothing | Try unaffordable, oversized and occupied. Cash and map are unchanged and the reason is given | Sim |
 | TO-19.3 | #19 | A poor site warns but never blocks | Choose a gas peaker on Town Edge with enough cash. Consequences and a better place are shown; "Build here anyway" works | E2E |
