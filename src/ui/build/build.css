@@ -1,0 +1,63 @@
+/* Build panel. A table of options beside the map; a sheet with a row of cards on narrow or upright screens. */
+.panel-body:has(> .build-body) { grid-template-columns: minmax(0, 1fr); }
+.build-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
+
+.build-columns, .build-option { display: grid; grid-template-columns: 1.25fr 1fr 1.35fr 1fr 1.15fr 0.95fr; gap: 0.3rem; align-items: center; }
+.build-columns { padding: 0 0.6rem 0.25rem; font-size: 0.85rem; color: var(--moss); }
+.build-options { display: grid; gap: 0.35rem; }
+.build-option { width: 100%; padding: 0.2rem 0.55rem; text-align: left; font-weight: 400; font-size: 0.875rem; line-height: 1.15; }
+.build-name { font-weight: 700; }
+.build-blocked { border-style: dashed; }
+/* The shared hover colour would otherwise hide the white text of the chosen option, and touch screens keep hover. */
+.build-option[aria-pressed='true']:hover:not(:disabled) { background: var(--pine); }
+.build-option .build-why { grid-column: 1 / -1; font-size: 0.8rem; }
+.build-why { color: var(--danger); font-weight: 600; }
+.build-option[aria-pressed='true'] .build-why { color: inherit; }
+/* Column headings say these in the table; cards need them spelled out. */
+.build-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.build-card-only, .build-swipe { display: none; }
+
+.build-details { display: grid; gap: 0.6rem; }
+.build-details > div { display: grid; gap: 0.3rem; align-content: start; }
+.build-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.build-stepper output { min-width: 2.5rem; text-align: center; font-weight: 700; font-size: 1.2rem; }
+
+.panel-foot .build-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; width: 100%; }
+.build-foot > p { flex: 1 0 100%; }
+.build-foot > .button { flex: 1 1 10rem; }
+
+.build-warning {
+  width: min(36rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow-y: auto;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; background: var(--snow); color: var(--pine); box-shadow: var(--shadow);
+}
+.build-warning[open] { display: grid; gap: 0.75rem; }
+.build-warning::backdrop { background: rgb(23 51 47 / 45%); }
+.build-consequences { margin: 0; display: grid; gap: 0.5rem; }
+.build-consequences > div { display: grid; grid-template-columns: minmax(7rem, 9rem) 1fr; gap: 0.5rem; }
+.build-consequences dt { font-weight: 700; }
+.build-consequences dd { margin: 0; }
+.build-warning-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.build-warning-actions > .button { flex: 1 1 10rem; }
+.build-warning-actions > .build-wide { flex-basis: 100%; }
+
+/* Wide enough to include a tablet held sideways (1180 px), as in the tablet wireframe. */
+@media (max-width: 75rem), (orientation: portrait) {
+  .app-panel.side:has(.build-body) { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 66%; border-radius: var(--radius) var(--radius) 0 0; }
+  .build-columns { display: none; }
+  .build-options { display: flex; gap: 0.6rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 0.25rem; overscroll-behavior-x: contain; }
+  .build-option { display: flex; flex-flow: row wrap; align-content: flex-start; align-items: baseline; gap: 0.2rem 0.4rem; flex: 0 0 13.5rem; width: auto; padding: 0.5rem 0.65rem; scroll-snap-align: start; }
+  /* The name and size share the first line; everything else has a line of its own. */
+  .build-option > span:nth-child(n + 3) { flex: 0 0 100%; }
+  .build-option .build-name { font-size: 1.05rem; }
+  .build-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .build-card-only { display: inline; }
+  .build-swipe { display: block; font-size: 0.9rem; }
+  .panel-foot .build-foot { justify-content: flex-end; }
+  .build-foot > p { flex: 0 1 auto; margin-right: auto; }
+  .build-foot > .button { flex: 0 0 auto; }
+  .build-foot > .build-confirm { min-width: 14rem; }
+}
+@media (min-width: 46rem) and (max-width: 75rem), (min-width: 46rem) and (orientation: portrait) {
+  .build-details { grid-template-columns: 1fr 1fr; }
+  .build-details > .build-site { grid-column: 1 / -1; }
+}
