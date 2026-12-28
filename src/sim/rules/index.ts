@@ -1,25 +1,57 @@
-// STUB owned by T2. Signatures are fixed; split into files as needed and keep exporting them here.
-import type { Command, CommandResult } from '../../contract/commands';
+/** Building, money, carbon, goals, alerts and the answers to the screens' questions. */
 import type { GameConfig } from '../../contract/config';
 import type { Answers, Query } from '../../contract/queries';
-import type { GameState, HourResult } from '../../contract/state';
+import type { GameState } from '../../contract/state';
+import { payFundingIfDue } from './books';
+import { defeatReason, goalsReport, updateGoals } from './goals';
+import { findPlot, plotOptions, quoteFor } from './quotes';
+import { carbonReport, forecast, historyReport, moneyReport, projectReport, stationReport } from './reports';
+import { resultsReport } from './results';
+import { updateSavings } from './savings';
+import { updateAlerts } from './watch';
 
-const notReady = (): never => { throw new Error('Not built yet (T2)'); };
+export { applyMoneyAndCarbon, nextFunding } from './books';
+export { applyCommand } from './commands';
+export { recordHour } from './history';
+export { updateLifecycle } from './lifecycle';
+export { savingsPrice } from './quotes';
 
-/** First funding payment, ledger and starting goals. Called once by `createGame`. */
-export function startRules(_state: GameState, _cfg: GameConfig): void {}
-/** Spec §4.1 steps 1 and 2: planned closures, restarts and projects that open at `state.hour`. */
-export function updateLifecycle(_state: GameState, _cfg: GameConfig): void {}
-/** Step 7: running costs, and any funding due at the start of this hour. Carbon totals too. */
-export function applyMoneyAndCarbon(_state: GameState, _cfg: GameConfig, _result: HourResult): void {}
-/** Step 8, first part: hour, day and month history, reliability and each asset's monthly output. */
-export function recordHour(_state: GameState, _cfg: GameConfig, _result: HourResult): void {}
-/** Step 8, after `state.hour` has moved on: monthly goals, victory and defeat, savings target, alerts. */
-export function updateProgress(_state: GameState, _cfg: GameConfig): void {}
-/** Changes `state` only when accepted. Does not write the command log. */
-export function applyCommand(_state: GameState, _cfg: GameConfig, _command: Command): CommandResult { return notReady(); }
-export function nextFunding(_state: GameState, _cfg: GameConfig): { hour: number; amountUSD: number; fullAmountUSD: number; reliabilityFactor: number } {
-  return { hour: 2160, amountUSD: 0, fullAmountUSD: 0, reliabilityFactor: 1 };
+/** The first funding payment, on top of the starting cash. Called once by `createGame`. */
+export function startRules(state: GameState, cfg: GameConfig): void {
+  payFundingIfDue(state, cfg);
 }
-export function savingsPrice(_state: GameState, _cfg: GameConfig): number { return 0; }
-export function answerQuery<Q extends Query>(_state: GameState, _cfg: GameConfig, _query: Q): Answers[Q['type']] { return notReady(); }
+
+/** After `state.hour` has moved on. Losing is checked before winning. The alerts of the last hour stay as they were. */
+export function updateProgress(state: GameState, cfg: GameConfig): void {
+  const reason = defeatReason(state, cfg);
+  if (reason) state.outcome = { kind: 'lost', reason, hour: state.hour };
+  else updateGoals(state, cfg);
+  if (state.outcome) return;
+  updateSavings(state, cfg);
+  updateAlerts(state, cfg);
+}
+
+function plotOf(cfg: GameConfig, plotId: string) {
+  const plot = findPlot(cfg, plotId);
+  if (!plot) throw new Error('This plot does not exist.');
+  return plot;
+}
+
+function answerAny(state: GameState, cfg: GameConfig, query: Query): Answers[Query['type']] {
+  switch (query.type) {
+    case 'plotOptions': return plotOptions(state, cfg, plotOf(cfg, query.plotId));
+    case 'quote': return quoteFor(state, cfg, plotOf(cfg, query.plotId), query.technologyId, query.units);
+    case 'station': return stationReport(state, cfg, query.assetId);
+    case 'project': return projectReport(state, cfg, query.projectId);
+    case 'forecast': return forecast(state, cfg);
+    case 'history': return historyReport(state, cfg, query.range);
+    case 'money': return moneyReport(state, cfg);
+    case 'carbon': return carbonReport(state, cfg);
+    case 'goals': return goalsReport(state, cfg);
+    case 'results': return resultsReport(state, cfg);
+  }
+}
+/** Never changes `state`. Throws when the plot, station, project or result does not exist. */
+export function answerQuery<Q extends Query>(state: GameState, cfg: GameConfig, query: Q): Answers[Q['type']] {
+  return answerAny(state, cfg, query) as Answers[Q['type']];
+}
