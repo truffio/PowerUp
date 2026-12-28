@@ -3,7 +3,8 @@ import type { BuildableId } from '../../src/contract/config';
 import type { Player, Strategy, Turn } from './player';
 
 export interface Step { plotId: string; technologyId: BuildableId; units: number }
-export type CoalPolicy = 'keep' | 'limit' | 'close';
+/** `advice`: does nothing about coal until the goals screen says to pause it. */
+export type CoalPolicy = 'keep' | 'limit' | 'close' | 'advice';
 const step = (plotId: string, technologyId: BuildableId, units: number): Step => ({ plotId, technologyId, units });
 
 const COAL = 'coal-plant';
@@ -23,6 +24,10 @@ function buy(player: Player, item: Step): boolean {
 function manageCoal(player: Player, policy: CoalPolicy): void {
   const coal = coalOf(player);
   if (!coal || policy === 'keep') return;
+  if (policy === 'advice') {
+    if (coal.status === 'operating' && player.ask({ type: 'goals' }).nextStep.includes('pause it or close it')) player.do({ type: 'mothball', assetId: COAL });
+    return;
+  }
   if (policy === 'close') {
     const { closing } = player.ask({ type: 'station', assetId: COAL });
     if (closing.worstShortMW > 0 || closing.costUSD + CUSHION_USD > player.see().cashUSD) return;

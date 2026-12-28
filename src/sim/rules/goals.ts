@@ -140,11 +140,17 @@ function nextStep(state: GameState, cfg: GameConfig, met: Record<GoalId, boolean
   if (!met.reliable) return 'End the shortages: add supply that works when demand is highest, or restart a paused station.';
   if (!met.clean) {
     const [top] = state.assets
-      .filter((asset) => asset.status !== 'retired')
+      .filter((asset) => asset.status === 'operating' && asset.limitMW > 0)
       .map((asset) => ({ asset, averageMW: averageMW(state, asset, 2) ?? asset.outputMW, perMWh: cfg.technologies[asset.technologyId].co2TonnesPerMWh }))
       .filter((item) => item.perMWh > 0)
       .sort((a, b) => b.averageMW * b.perMWh - a.averageMW * a.perMWh);
-    if (top && top.averageMW >= NOTICEABLE_MW) return `Replace the ${mw(top.averageMW)} that ${inSentence(top.asset)} makes on average with cleaner supply.`;
+    if (top && top.averageMW >= NOTICEABLE_MW) {
+      const name = inSentence(top.asset);
+      // The same two-year forecast as on the station's own screen. A backup that only saves water would otherwise block the win.
+      const isNeeded = forecastMonths(state, cfg, { withoutAssetId: top.asset.id }).some((month) => month.shortMW >= NOTICEABLE_MW);
+      if (!isNeeded) return `Your other stations can manage without ${name} (estimate). Tap it on the map, then pause it or close it.`;
+      return `Replace the ${mw(top.averageMW)} that ${name} makes on average with cleaner supply.`;
+    }
     return 'Keep stations that burn fuel switched off for a whole month.';
   }
   if (!met.ready && reserve.worstHour !== null) return `Add about ${mw(Math.ceil(reserve.worstShortMW))} of supply you can count on before ${monthName(reserve.worstHour)}.`;

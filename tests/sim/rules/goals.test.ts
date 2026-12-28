@@ -77,9 +77,18 @@ describe('goals report', () => {
     expect(start.goals.map((goal) => goal.id)).toEqual(['reliable', 'clean', 'carbon', 'money', 'ready']);
     expect(start.goals[0].status).toBe('100% of demand met right now');
     expect(start).toMatchObject({ monthsInARow: 0, monthsNeeded: 12, reset: null });
+    outlook.shortMW = (_startHour, without) => (without === COAL_ID ? 40 : 0);
     const early = ask(play(newGame(), 3 * DAY, { byAsset: { [COAL_ID]: 40 } }), cfg, { type: 'goals' });
     expect(early.goals[1]).toMatchObject({ met: false, status: '0.48 tonnes of carbon per MWh this month so far' });
     expect(early.nextStep).toBe('Replace the 40 MW that the coal plant makes on average with cleaner supply.');
+  });
+  it('says to pause or close a fuel station the valley can manage without, and not to build more', () => {
+    const state = play(newGame(), 10 * DAY, { byAsset: { [COAL_ID]: 8 } });
+    expect(ask(state, cfg, { type: 'goals' }).nextStep).toBe('Your other stations can manage without the coal plant (estimate). Tap it on the map, then pause it or close it.');
+    outlook.shortMW = (startHour, without) => (without === COAL_ID && startHour >= month(20) ? 5 : 0);
+    expect(ask(state, cfg, { type: 'goals' }).nextStep).toContain('Replace the 8 MW');
+    expect(send(state, { type: 'mothball', assetId: COAL_ID }).ok).toBe(true);
+    expect(ask(state, cfg, { type: 'goals' }).nextStep).toBe('Keep stations that burn fuel switched off for a whole month.');
   });
   it('shows the last month while the new one is young', () => {
     const state = play(newGame(), month(1), { byAsset: { [COAL_ID]: 40 } });

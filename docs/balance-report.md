@@ -99,6 +99,8 @@ Allowing more carbon in the "Run clean" goal (0.01 → 0.05 t/MWh) also unblocks
 
 **For the coordinator to decide:** changes 1 and 3 affect the rules and the runtime; change 2 alters an agreed value. I suggest 1, 2 and 3 before the first playable.
 
+**Done since this report:** change 1, as text only: the goals screen now says to pause or close a station the valley can manage without. `tests/balance/coal-advice.test.ts` plays dam and solar by following it. The results above were measured before this change. Changes 2, 3 and 4 wait for a decision.
+
 ## Limits
 
 - Scripts are not children. They never misread a screen, and they check exactly once a month.
