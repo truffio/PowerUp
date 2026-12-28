@@ -5,6 +5,7 @@ import { HOURS_PER_DAY, HOURS_PER_YEAR, monthStart, quarterStart } from '../cale
 import { referenceDemandMWh } from '../physical/demand';
 import { announce } from './alerts';
 import { longDate, moneyPair, percent } from './words';
+import { tr } from '../../contract/language';
 
 /** Money moves in steps of 1/256 dollar: small enough not to matter, and computers add such steps without any rounding error. */
 const STEPS_PER_USD = 256;
@@ -81,25 +82,30 @@ export function payFundingIfDue(state: GameState, cfg: GameConfig): void {
   state.money.lastFunding = { hour: state.hour, amountUSD, fullAmountUSD, reliabilityFactor: factor };
   state.reliability.quarter = { demandMWh: 0, servedMWh: 0 };
   if (amountUSD < fullAmountUSD) {
-    const [received, full] = moneyPair(amountUSD, fullAmountUSD);
-    announce(state, {
-      kind: 'funding-reduced', severity: 'warning', title: 'Government funding was reduced',
-      text: `You received ${received} instead of ${full}. ${reductionReason(cfg, factor, 'last quarter')}`,
-      suggestion: 'Avoid shortages this quarter to get the full amount next time', destination: { panel: 'money' },
-    });
+    announce(state, () => ({
+      kind: 'funding-reduced', severity: 'warning', title: tr('Government funding was reduced', 'Le financement public a été réduit'),
+      text: receivedText(amountUSD, fullAmountUSD) + reductionReason(cfg, factor, tr('last quarter', 'au dernier trimestre')),
+      suggestion: tr('Avoid shortages this quarter to get the full amount next time', "Évitez les pénuries ce trimestre pour recevoir le montant complet la prochaine fois"), destination: { panel: 'money' },
+    }));
   }
+}
+
+function receivedText(amountUSD: number, fullAmountUSD: number): string {
+  const [received, full] = moneyPair(amountUSD, fullAmountUSD);
+  return tr(`You received ${received} instead of ${full}. `, `Vous avez reçu ${received} au lieu de ${full}. `);
 }
 
 /** Why a payment is smaller than the full amount. */
 export function reductionReason(cfg: GameConfig, factor: number, period: string): string {
   return factor <= cfg.funding.minimumReliabilityFactor
-    ? `A large part of demand was not met ${period}. A payment is never cut by more than ${percent(1 - factor)}.`
-    : `It is ${percent(1 - factor, 1)} lower, because that share of demand was not met ${period}.`;
+    ? tr(`A large part of demand was not met ${period}. A payment is never cut by more than ${percent(1 - factor)}.`, `Une grande partie de la demande n'a pas été couverte ${period}. Un versement n'est jamais réduit de plus de ${percent(1 - factor)}.`)
+    : tr(`It is ${percent(1 - factor, 1)} lower, because that share of demand was not met ${period}.`, `C'est ${percent(1 - factor, 1)} de moins, car cette part de la demande n'a pas été couverte ${period}.`);
 }
 export function fundingText(state: GameState, cfg: GameConfig): string {
   const next = nextFunding(state, cfg);
-  if (next.amountUSD >= next.fullAmountUSD) return 'Full amount: no shortages so far this quarter.';
-  return `${reductionReason(cfg, next.reliabilityFactor, 'this quarter')} This is an estimate for ${longDate(next.hour)}, if there are no more shortages.`;
+  if (next.amountUSD >= next.fullAmountUSD) return tr('Full amount: no shortages so far this quarter.', "Montant complet : aucune pénurie ce trimestre jusqu'à présent.");
+  return reductionReason(cfg, next.reliabilityFactor, tr('this quarter', 'ce trimestre'))
+    + tr(` This is an estimate for ${longDate(next.hour)}, if there are no more shortages.`, ` C'est une estimation pour le ${longDate(next.hour)}, s'il n'y a plus de pénurie.`);
 }
 
 /** Fixed cost at the station's present status. */

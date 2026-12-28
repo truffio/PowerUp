@@ -25,7 +25,7 @@ test('TO-33.1 goal months count up, and twelve in a row wins', async ({ page }) 
 });
 
 test('TO-33.1 missing a goal starts the count again and names the goal', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('powerup.settings', JSON.stringify({ showTips: false })));
+  await page.addInitScript(() => localStorage.setItem('powerup.settings', JSON.stringify({ showTips: false, language: 'en' })));
   await openFile(page, (await nearlyWon(10)).file());
   await dismissAlerts(page);
   // Stop the clean stations and let the coal plant burn again.

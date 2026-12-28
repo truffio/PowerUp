@@ -69,7 +69,9 @@ const groups: Record<string, (page: Page, check: Check) => Promise<void>> = {
     await close(page);
 
     for (const [id, title] of [['coal-plant', 'Coal plant'], ['dam', 'Dam'], ['old-quarry', 'Old Quarry battery']]) {
-      await place(page, id).click();
+      // With the keyboard, as on a portrait tablet the place can be beyond the edge of the map.
+      await place(page, id).focus();
+      await page.keyboard.press('Enter');
       await expect(panel(page, title)).toBeVisible();
       await check(title);
       if (id === 'coal-plant') {
@@ -166,7 +168,7 @@ for (const [name, visit] of Object.entries(groups)) {
 
   test(`TO-40.1 bigger text cuts off no control: ${name} @layout`, async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('powerup.settings', JSON.stringify({ biggerText: true }));
+      localStorage.setItem('powerup.settings', JSON.stringify({ biggerText: true, language: 'en' }));
     });
     const problems: string[] = [];
     await visit(page, async (screen) => {

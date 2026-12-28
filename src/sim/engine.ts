@@ -5,6 +5,7 @@ import { STATE_VERSION, type Asset, type GameState } from '../contract/state';
 import { createWeather, dispatchHour, emptyHour, expectedDemandMW, updateWeather } from './physical';
 import { answerQuery, applyCommand, startRules } from './rules';
 import { stepHour } from './step';
+import { tr } from '../contract/language';
 
 export { snapshotOf } from './snapshot';
 
@@ -74,7 +75,7 @@ export function advance(state: GameState, cfg: GameConfig, hours: number): numbe
 }
 
 export function runCommand(state: GameState, cfg: GameConfig, command: Command): CommandResult {
-  if (state.outcome) return { ok: false, code: 'game_over', message: 'This game has ended.' };
+  if (state.outcome) return { ok: false, code: 'game_over', message: tr('This game has ended.', 'Cette partie est terminée.') };
   const result = applyCommand(state, cfg, command);
   if (!result.ok) return result;
   if (command.type === 'mothball' || command.type === 'setLimit' || (command.type === 'retire' && command.atHour === null)) showCommandAtOnce(state, cfg);

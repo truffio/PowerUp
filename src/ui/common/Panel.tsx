@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useUi } from '../../contract/uiState';
+import { tr } from '../../contract/language';
 
 interface PanelProps {
   title: string;
@@ -29,7 +30,7 @@ export function Panel({ title, subtitle, layout = 'side', footer, onClose, class
           <h2 id={headingId} ref={heading} tabIndex={-1} style={{ outline: 'none' }}>{title}</h2>
           {subtitle !== undefined && <p className="muted">{subtitle}</p>}
         </div>
-        <button type="button" className="button" aria-label={`Close ${title}`} onClick={onClose ?? (() => go(null))}>✕</button>
+        <button type="button" className="button" aria-label={tr(`Close ${title}`, `Fermer : ${title}`)} onClick={onClose ?? (() => go(null))}>✕</button>
       </header>
       <div className="panel-body" {...(textOnly ? { tabIndex: 0, role: 'group', 'aria-labelledby': headingId } : {})}>{children}</div>
       {footer !== undefined && <footer className="panel-foot">{footer}</footer>}

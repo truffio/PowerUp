@@ -9,7 +9,7 @@ import { MenuPanel } from '../../../src/ui/menu';
 import { Shell } from '../../../src/ui/shell';
 import { StartScreen } from '../../../src/ui/start';
 
-const DEFAULTS = { biggerText: false, lessMovement: false, sound: false, detailedFigures: false, showTips: true };
+const DEFAULTS = { biggerText: false, lessMovement: false, sound: false, detailedFigures: false, showTips: true, language: 'en' as const };
 
 export function freshUi(): void {
   beforeEach(() => {

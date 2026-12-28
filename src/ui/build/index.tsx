@@ -9,17 +9,18 @@ import './build.css';
 import { PoorSiteDialog } from './PoorSiteDialog';
 import { useCommand, useGuide } from './shared';
 import { CO2_WORDS, energyLine, PLAIN_NAMES, plotFacts, priceLine, runningLine, typeName } from './words';
+import { tr } from '../../contract/language';
 
 /** What stands on a plot that is not free. */
 function Occupied({ plot, snapshot }: { plot: PlotView; snapshot: Snapshot }) {
   const go = useUi((ui) => ui.go);
   const { kind, id } = plot.occupant!;
-  const name = (kind === 'station' ? snapshot.stations : snapshot.projects).find((item) => item.id === id)?.name ?? 'what is here';
+  const name = (kind === 'station' ? snapshot.stations : snapshot.projects).find((item) => item.id === id)?.name ?? tr('what is here', "ce qui s'y trouve");
   return (
     <Panel title={plot.name} subtitle={plotFacts(plot)}>
-      <p>{kind === 'station' ? 'This plot is taken: a station stands here.' : 'This plot is taken: something is being built here.'}</p>
+      <p>{kind === 'station' ? tr('This plot is taken: a station stands here.', "Ce terrain est occupé : une centrale s'y trouve.") : tr('This plot is taken: something is being built here.', 'Ce terrain est occupé : des travaux y sont en cours.')}</p>
       <button type="button" className="button primary" onClick={() => go(kind === 'station' ? { panel: 'station', assetId: id } : { panel: 'project', projectId: id })}>
-        Look at {name}
+        {tr('Look at ', 'Voir : ')}{name}
       </button>
     </Panel>
   );
@@ -35,10 +36,10 @@ function OptionButton({ option, selected, onSelect }: { option: BuildQuote; sele
     >
       <span className="build-name">{typeName(option.technologyId)}</span>
       <span>{mw(option.ratedMW)}</span>
-      <span><span aria-hidden="true">{site.stars} </span>{site.word}<span className="build-card-only"> site</span></span>
-      <span><span className="visually-hidden">You pay </span>{money(option.priceUSD)}</span>
-      <span><span className="build-label">Ready in </span>{duration(option.buildHours)}</span>
-      <span><span className="build-label">CO₂: </span>{CO2_WORDS[option.co2Level]}</span>
+      <span><span aria-hidden="true">{site.stars} </span><span className="build-card-only">{tr('', 'Site ')}</span><span>{site.word}</span><span className="build-card-only">{tr(' site', '')}</span></span>
+      <span><span className="visually-hidden">{tr('You pay ', 'Vous payez ')}</span>{money(option.priceUSD)}</span>
+      <span><span className="build-label">{tr('Ready in ', 'Prêt en ')}</span>{duration(option.buildHours)}</span>
+      <span><span className="build-label">{tr('CO₂: ', 'CO₂ : ')}</span>{CO2_WORDS[option.co2Level]}</span>
       {option.blocked && <span className="build-why"><span aria-hidden="true">▲ </span>{option.blocked.message}</span>}
     </button>
   );
@@ -48,11 +49,11 @@ function Stepper({ units, max, onChange }: { units: number; max: number; onChang
   const labelId = useId();
   return (
     <div className="build-stepper" role="group" aria-labelledby={labelId}>
-      <strong id={labelId}>How many?</strong>
-      <button type="button" className="button" aria-label="One fewer" disabled={units <= 1} onClick={() => onChange(units - 1)}>−</button>
+      <strong id={labelId}>{tr('How many?', 'Combien ?')}</strong>
+      <button type="button" className="button" aria-label={tr('One fewer', 'Un de moins')} disabled={units <= 1} onClick={() => onChange(units - 1)}>−</button>
       <output aria-live="polite">{units}</output>
-      <button type="button" className="button" aria-label="One more" disabled={units >= max} onClick={() => onChange(units + 1)}>+</button>
-      <span className="muted">up to {max} here</span>
+      <button type="button" className="button" aria-label={tr('One more', 'Un de plus')} disabled={units >= max} onClick={() => onChange(units + 1)}>+</button>
+      <span className="muted">{tr(`up to ${max} here`, `jusqu'à ${max} ici`)}</span>
     </div>
   );
 }
@@ -70,13 +71,13 @@ function Details({ quote, units, cashUSD, hour, dams, onUnits }: { quote: BuildQ
       </div>
       <div>
         {quote.maxUnits > 0 && <Stepper units={units} max={quote.maxUnits} onChange={onUnits} />}
-        <p><strong>{after >= 0 ? `Cash after building: ${money(after)}` : `Cash now: ${money(cashUSD)}`}</strong></p>
-        <p><strong>Opens: {longDate(quote.opensAtHour)}</strong> (in {duration(quote.opensAtHour - hour)})</p>
+        <p><strong>{after >= 0 ? tr(`Cash after building: ${money(after)}`, `Argent après achat : ${money(after)}`) : tr(`Cash now: ${money(cashUSD)}`, `Argent actuel : ${money(cashUSD)}`)}</strong></p>
+        <p><strong>{tr('Opens: ', 'Mise en service : ')}{longDate(quote.opensAtHour)}</strong> {tr(`(in ${duration(quote.opensAtHour - hour)})`, `(dans ${duration(quote.opensAtHour - hour)})`)}</p>
       </div>
       <div className={`note build-site${quote.site === 'good' ? ' good' : ' warning'}`}>
-        <p><span aria-hidden="true">{site.stars} </span><strong>{site.word} site.</strong> {quote.siteText}</p>
-        {quote.site === 'fair' && quote.consequences.map((item) => <p key={item.kind}>{item.title}: {item.text}</p>)}
-        {quote.site === 'poor' && <p>Press Build to see what to expect. You can still build here.</p>}
+        <p><span aria-hidden="true">{site.stars} </span><strong>{tr(`${site.word} site.`, `${site.word} site.`)}</strong> {quote.siteText}</p>
+        {quote.site === 'fair' && quote.consequences.map((item) => <p key={item.kind}>{item.title}{tr(': ', ' : ')}{item.text}</p>)}
+        {quote.site === 'poor' && <p>{tr('Press Build to see what to expect. You can still build here.', 'Appuyez sur Construire pour voir à quoi vous attendre. Vous pouvez quand même construire ici.')}</p>}
       </div>
     </div>
   );
@@ -145,37 +146,37 @@ export function BuildPanel({ plotId }: { plotId: string }) {
           type="button" className="button" disabled={busy}
           onClick={() => void run({ type: 'setSavingsTarget', target: saving ? null : { plotId, technologyId: selected, units } })}
         >
-          {saving ? 'Stop saving for this' : 'Save up for this'}
+          {saving ? tr('Stop saving for this', 'Ne plus économiser pour ceci') : tr('Save up for this', 'Économiser pour ceci')}
         </button>
       )}
-      {saving && <p role="status">You are saving up for this. See Money for how far you are.</p>}
-      {started && <p role="status">Building has started.</p>}
+      {saving && <p role="status">{tr('You are saving up for this. See Money for how far you are.', 'Vous économisez pour ceci. Voyez où vous en êtes dans Argent et carbone.')}</p>}
+      {started && <p role="status">{tr('Building has started.', 'Les travaux ont commencé.')}</p>}
       <button
         type="button" className="button primary build-confirm" disabled={!quote || !!blocked || busy || started}
         aria-describedby={blocked ? reasonId : undefined} {...guide('build-confirm')}
         onClick={() => { if (shown.site === 'poor') { clearRefusal(); setWarning(true); } else void build(); }}
       >
-        Build {PLAIN_NAMES[selected].short} for {money(shown.priceUSD)}
+        {tr(`Build ${PLAIN_NAMES[selected].short} for ${money(shown.priceUSD)}`, `Construire ${PLAIN_NAMES[selected].short} pour ${money(shown.priceUSD)}`)}
       </button>
     </div>
   );
 
   return (
-    <Panel title={`Build on ${plot.name}`} subtitle={<>{plotFacts(plot)}. {plot.note}.</>} footer={footer}>
+    <Panel title={tr(`Build on ${plot.name}`, `Construire : ${plot.name}`)} subtitle={<>{plotFacts(plot)}. {plot.note}.</>} footer={footer}>
       <div className="build-body">
         {offers.error && <p className="note danger" role="alert">{offers.error}</p>}
-        {!offers.answer && !offers.error && <p className="muted">Looking at the plot…</p>}
+        {!offers.answer && !offers.error && <p className="muted">{tr('Looking at the plot…', 'Examen du terrain…')}</p>}
         {options.length > 0 && (
           <div>
             <div className="build-columns" aria-hidden="true">
-              <span>Type</span><span>Size</span><span>Site</span><span>Price</span><span>Ready in</span><span>CO₂</span>
+              <span>{tr('Type', 'Type')}</span><span>{tr('Size', 'Taille')}</span><span>{tr('Site', 'Site')}</span><span>{tr('Price', 'Prix')}</span><span>{tr('Ready in', 'Prêt en')}</span><span>CO₂</span>
             </div>
-            <div ref={list} className="build-options" role="group" aria-label="What to build">
+            <div ref={list} className="build-options" role="group" aria-label={tr('What to build', 'Que construire')}>
               {options.map((option) => (
                 <OptionButton key={option.technologyId} option={option} selected={option.technologyId === selected} onSelect={() => select(option.technologyId)} />
               ))}
             </div>
-            <p className="build-swipe muted">Swipe for more ›</p>
+            <p className="build-swipe muted">{tr('Swipe for more ›', 'Glissez pour en voir plus ›')}</p>
           </div>
         )}
         <div ref={details}>

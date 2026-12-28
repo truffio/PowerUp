@@ -1,4 +1,7 @@
 /* The first screen: the valley at dusk-green, with the lamp on. */
+.start-language { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+.start-language .button { color: var(--pine); }
+.start-language .button[aria-pressed='true'] { background: var(--lamp); border-color: var(--lamp); color: var(--pine); }
 .start { position: fixed; inset: 0; overflow-y: auto; container-type: inline-size; background: var(--pine); color: var(--snow); padding: 1.25rem 1.25rem 2rem; }
 .start-title { display: grid; justify-items: center; gap: 0.1rem; text-align: center; margin-bottom: 1.25rem; }
 .start-title h1 { margin: 0; font-size: clamp(2.5rem, 6cqi, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.025em; }

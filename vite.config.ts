@@ -8,6 +8,7 @@ export default defineConfig({
   build: { target: 'es2023', chunkSizeWarningLimit: 2500 },
   test: {
     testTimeout: 30_000,
+    setupFiles: ['tests/english.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
     exclude: ['tests/e2e/**', 'tests/balance/**'],
   },

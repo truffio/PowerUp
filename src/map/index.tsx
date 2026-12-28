@@ -10,6 +10,7 @@ import './map.css';
 import { PlaceLabel } from './PlaceLabel';
 import type { Stage } from './scene';
 import { usePanelInsets } from './usePanelInsets';
+import { tr } from '../contract/language';
 
 const GLIDE_MS = 320;
 const RESERVOIR = 'reservoir';
@@ -172,14 +173,14 @@ function Valley({ snapshot }: { snapshot: Snapshot }) {
   };
 
   return (
-    <section className="map" aria-label="Map of the valley">
+    <section className="map" aria-label={tr('Map of the valley', 'Carte de la vallée')}>
       <div className="map-bar" ref={bar} aria-hidden="true" />
       <p className="visually-hidden">{look.weather}</p>
       <div className="map-surface" ref={root} onFocus={showFocused}>
         <div className="map-picture" ref={picture} aria-hidden="true" />
         {look.reservoir && (
           <p className="map-water" ref={(element) => { register(RESERVOIR, element); return () => register(RESERVOIR, null); }} data-reservoir="">
-            <span className="map-label-title">Reservoir</span><span>{look.reservoir.text}</span>
+            <span className="map-label-title">{tr('Reservoir', 'Réservoir')}</span><span>{look.reservoir.text}</span>
           </p>
         )}
         {look.labels.map((label) => (
@@ -187,11 +188,11 @@ function Valley({ snapshot }: { snapshot: Snapshot }) {
         ))}
       </div>
       {(state === 'no-webgl' || state === 'failed') && (
-        <p className="map-message" role="status">The map picture cannot be drawn on this device. You can still play: use the labels to choose a place.</p>
+        <p className="map-message" role="status">{tr('The map picture cannot be drawn on this device. You can still play: use the labels to choose a place.', "L'image de la carte ne peut pas être dessinée sur cet appareil. Vous pouvez quand même jouer : utilisez les étiquettes pour choisir un endroit.")}</p>
       )}
       <div className="map-zoom" style={{ bottom: `calc(${covered.right > 0 ? 0 : covered.bottom}px + 0.6rem)` }}>
-        <button type="button" className="button" aria-label="Zoom in" disabled={edges.closest} onClick={() => zoomBy(1.4)}>+</button>
-        <button type="button" className="button" aria-label="Zoom out" disabled={edges.widest} onClick={() => zoomBy(1 / 1.4)}>−</button>
+        <button type="button" className="button" aria-label={tr('Zoom in', 'Agrandir')} disabled={edges.closest} onClick={() => zoomBy(1.4)}>+</button>
+        <button type="button" className="button" aria-label={tr('Zoom out', 'Réduire')} disabled={edges.widest} onClick={() => zoomBy(1 / 1.4)}>−</button>
       </div>
     </section>
   );

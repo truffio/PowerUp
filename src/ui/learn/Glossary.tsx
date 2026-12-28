@@ -6,6 +6,7 @@ import { Panel } from '../common';
 import { ENTRIES, type Entry } from './entries';
 import { Sources } from './Sources';
 import { replayTutorial, useLearn } from './store';
+import { tr } from '../../contract/language';
 
 export const SOURCES_ENTRY = 'sources';
 const SHOW_MS = 6000;
@@ -22,6 +23,9 @@ function showOnMap(place: string): void {
   setTimeout(() => { if (useUi.getState().highlight === place) useUi.getState().setHighlight(null); }, SHOW_MS);
 }
 
+/** So that `energie` finds `Énergie`, and either kind of apostrophe will do. */
+const plain = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
+
 export function GlossaryPanel() {
   const snapshot = useSnapshot();
   const entryId = useLearn((learn) => learn.entryId);
@@ -30,20 +34,20 @@ export function GlossaryPanel() {
 
   if (entryId === SOURCES_ENTRY) {
     return (
-      <Panel title="Where our numbers come from">
-        <button type="button" className="button" onClick={() => setEntry('power-energy')}>‹ Back to the glossary</button>
+      <Panel title={tr('Where our numbers come from', "D'où viennent nos chiffres")}>
+        <button type="button" className="button" onClick={() => setEntry('power-energy')}>{tr('‹ Back to the glossary', '‹ Retour au lexique')}</button>
         <Sources />
       </Panel>
     );
   }
 
-  const words = search.trim().toLowerCase();
-  const titled = ENTRIES.filter((entry) => entry.title.toLowerCase().includes(words));
-  const found = [...titled, ...ENTRIES.filter((entry) => !titled.includes(entry) && entry.text.join(' ').toLowerCase().includes(words))];
+  const words = plain(search.trim());
+  const titled = ENTRIES.filter((entry) => plain(entry.title).includes(words));
+  const found = [...titled, ...ENTRIES.filter((entry) => !titled.includes(entry) && plain(entry.text.join(' ')).includes(words))];
 
   return (
-    <Panel title="Glossary">
-      <input type="search" className="learn-search" placeholder="Search a word" aria-label="Search a word" value={search} onChange={(event) => setSearch(event.target.value)} />
+    <Panel title={tr('Glossary', 'Lexique')}>
+      <input type="search" className="learn-search" placeholder={tr('Search a word', 'Chercher un mot')} aria-label={tr('Search a word', 'Chercher un mot')} value={search} onChange={(event) => setSearch(event.target.value)} />
       <ul className="learn-entries">
         {found.map((entry) => {
           const open = entry.id === entryId;
@@ -58,14 +62,14 @@ export function GlossaryPanel() {
                 </button>
               </h3>
               {open && entry.text.map((line) => <p key={line}>{line}</p>)}
-              {place && <button type="button" className="button" onClick={() => showOnMap(place)}>Show on the map</button>}
+              {place && <button type="button" className="button" onClick={() => showOnMap(place)}>{tr('Show on the map', 'Montrer sur la carte')}</button>}
             </li>
           );
         })}
       </ul>
-      {found.length === 0 && <p role="status">No word matches “{search}”. Try a shorter word.</p>}
-      <button type="button" className="button learn-title" onClick={() => setEntry(SOURCES_ENTRY)}><span>Where our numbers come from</span><span aria-hidden="true">›</span></button>
-      {snapshot && !snapshot.outcome && <button type="button" className="button" onClick={() => replayTutorial(snapshot.gameId, snapshot.hour)}>Play the tutorial again</button>}
+      {found.length === 0 && <p role="status">{tr(`No word matches “${search}”. Try a shorter word.`, `Aucun mot ne correspond à « ${search} ». Essayez un mot plus court.`)}</p>}
+      <button type="button" className="button learn-title" onClick={() => setEntry(SOURCES_ENTRY)}><span>{tr('Where our numbers come from', "D'où viennent nos chiffres")}</span><span aria-hidden="true">›</span></button>
+      {snapshot && !snapshot.outcome && <button type="button" className="button" onClick={() => replayTutorial(snapshot.gameId, snapshot.hour)}>{tr('Play the tutorial again', 'Refaire le tutoriel')}</button>}
     </Panel>
   );
 }

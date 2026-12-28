@@ -5,7 +5,8 @@ import { quarterStart } from '../calendar';
 import { announce, clearAlert } from './alerts';
 import { fullFundingUSD, nextFunding, runningCostPerHour } from './books';
 import { findPlot, savingsPrice, targetName } from './quotes';
-import { capital, money } from './words';
+import { capital, money, plotName } from './words';
+import { tr } from '../../contract/language';
 
 const LONGEST_QUARTERS = 80;
 
@@ -17,10 +18,10 @@ export function updateSavings(state: GameState, cfg: GameConfig, isNewTarget = f
   const priceUSD = savingsPrice(state, cfg);
   const canPay = state.money.cashUSD >= priceUSD;
   if (canPay && !target.reached) {
-    announce(state, {
-      kind: 'savings', severity: 'good', title: 'You have saved enough!', text: `${capital(targetName(plot, target.technologyId))} costs ${money(priceUSD)}. Nothing is bought until you decide.`,
-      suggestion: `Open ${plot.name} to build it, or keep saving`, destination: { panel: 'build', plotId: plot.id },
-    });
+    announce(state, () => ({
+      kind: 'savings', severity: 'good', title: tr('You have saved enough!', 'Vous avez assez économisé !'), text: tr(`${capital(targetName(plot, target.technologyId))} costs ${money(priceUSD)}. Nothing is bought until you decide.`, `${capital(targetName(plot, target.technologyId))} : ${money(priceUSD)}. Rien n'est acheté sans votre décision.`),
+      suggestion: tr(`Open ${plot.name} to build it, or keep saving`, `Ouvrez ${plotName(plot)} pour construire, ou continuez à économiser`), destination: { panel: 'build', plotId: plot.id },
+    }));
   } else if (!canPay && target.reached) clearAlert(state, 'savings');
   target.reached = canPay;
 }

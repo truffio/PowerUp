@@ -1,8 +1,21 @@
 /** The list of alerts: at most one of each kind, and dismissed ones stay away for a while. */
 import type { Alert, GameState } from '../../contract/state';
+import { currentLanguage, inLanguage } from '../../contract/language';
 import { HOURS_PER_DAY } from '../calendar';
 
-export type Notice = Omit<Alert, 'id' | 'sinceHour'>;
+/** Written once in each language, so it must only make text and change nothing. */
+export type Notice = () => Omit<Alert, 'id' | 'sinceHour' | 'fr'>;
+
+/** Both languages are kept, so that the player can switch and a saved game does not depend on the language. */
+function inBothLanguages(notice: Notice): Omit<Alert, 'id' | 'sinceHour'> {
+  const { title, text, suggestion } = inLanguage('fr', notice);
+  return { ...inLanguage('en', notice), fr: { title, text, suggestion } };
+}
+/** The alert as the player reads it. Alerts from games saved before there was French stay in English. */
+export function readableAlert(alert: Alert): Alert {
+  const { fr, ...english } = alert;
+  return currentLanguage() === 'fr' ? { ...english, ...fr } : english;
+}
 
 const RANK = { danger: 0, warning: 1, good: 2, info: 3 } as const;
 /** How long a dismissed alert stays away while its cause lasts, in days. */
@@ -19,12 +32,14 @@ export function clearAlert(state: GameState, kind: string): void {
 }
 
 /** Shows an alert, or updates the one already shown. Does nothing while the player has silenced it. */
-export function raiseAlert(state: GameState, notice: Notice): void {
+export function raiseAlert(state: GameState, make: Notice): void {
+  const notice = inBothLanguages(make);
   const { active, silenced } = state.alerts;
   const index = active.findIndex((alert) => alert.kind === notice.kind);
   if (index >= 0) {
     const old = active[index];
-    const same = old.text === notice.text && old.title === notice.title && old.suggestion === notice.suggestion && old.severity === notice.severity;
+    const same = old.text === notice.text && old.title === notice.title && old.suggestion === notice.suggestion && old.severity === notice.severity
+      && old.fr?.text === notice.fr?.text && old.fr?.title === notice.fr?.title && old.fr?.suggestion === notice.fr?.suggestion;
     if (!same) state.alerts.active = active.map((alert) => (alert === old ? { ...old, ...notice } : alert));
     return;
   }
@@ -35,10 +50,11 @@ export function raiseAlert(state: GameState, notice: Notice): void {
 }
 
 /** Shows fresh news as a new alert, even if an older one of this kind was dismissed. */
-export function announce(state: GameState, notice: Notice): void {
-  clearAlert(state, notice.kind);
-  delete state.alerts.silenced[notice.kind];
-  raiseAlert(state, notice);
+export function announce(state: GameState, make: Notice): void {
+  const { kind } = make();
+  clearAlert(state, kind);
+  delete state.alerts.silenced[kind];
+  raiseAlert(state, make);
 }
 
 /** True the first time it is called with this key. */

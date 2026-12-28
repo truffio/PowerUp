@@ -12,7 +12,8 @@ import { averageMW } from './history';
 import { supplyText } from './lifecycle';
 import { findPlot, savingsPrice, targetName } from './quotes';
 import { estimatedSavingsHour } from './savings';
-import { capital, inSentence, monthName, monthOnly, mw, number, percent } from './words';
+import { capital, inSentence, monthName, monthOnly, mw, nameOf, number, percent, plotName } from './words';
+import { tr } from '../../contract/language';
 
 // ---- Station and project ------------------------------------------------------------------------
 
@@ -22,13 +23,14 @@ function worstOf(months: ForecastMonth[]): ForecastMonth | null {
 }
 
 function closingText(asset: Asset, without: ForecastMonth | null, asIs: ForecastMonth | null): string {
-  if (asset.status === 'retired') return 'This station is closed for good.';
-  if (!without) return `The forecast shows no shortage without ${inSentence(asset)} in the next two years (estimate).`;
+  if (asset.status === 'retired') return tr('This station is closed for good.', 'Cette centrale est fermée définitivement.');
+  if (!without) return tr(`The forecast shows no shortage without ${inSentence(asset)} in the next two years (estimate).`, `Les prévisions n'annoncent aucune pénurie sans ${inSentence(asset)} dans les deux prochaines années (estimation).`);
   const extraMW = without.shortMW - (asIs?.shortMW ?? 0);
-  const when = `${capital(seasonOf(dateOf(without.startHour).month))} could be up to ${mw(without.shortMW)} short, worst in ${monthName(without.startHour)} (estimate).`;
-  if (asIs && extraMW < NOTICEABLE_MW) return `${when} That is the same if ${inSentence(asset)} stays open.`;
-  const now = asIs ? ` If it stays open, that is ${mw(asIs.shortMW)}.` : '';
-  return `${when}${now} Build about ${mw(Math.ceil(without.shortMW))} of supply you can count on first.`;
+  const when = tr(`${capital(seasonOf(dateOf(without.startHour).month))} could be up to ${mw(without.shortMW)} short, worst in ${monthName(without.startHour)} (estimate).`,
+    `Il pourrait manquer jusqu'à ${mw(without.shortMW)}, surtout en ${monthName(without.startHour)} (estimation).`);
+  if (asIs && extraMW < NOTICEABLE_MW) return when + tr(` That is the same if ${inSentence(asset)} stays open.`, ` C'est pareil si ${inSentence(asset)} continue.`);
+  const now = asIs ? tr(` If it stays open, that is ${mw(asIs.shortMW)}.`, ` Sans fermeture, ce serait ${mw(asIs.shortMW)}.`) : '';
+  return when + now + tr(` Build about ${mw(Math.ceil(without.shortMW))} of supply you can count on first.`, ` Construisez d'abord environ ${mw(Math.ceil(without.shortMW))} de production fiable.`);
 }
 
 /** Cost in the last whole month, or so far when the station is new. */
@@ -41,7 +43,7 @@ function lastMonthCost(state: GameState, asset: Asset): number {
 
 export function stationReport(state: GameState, cfg: GameConfig, assetId: string): StationReport {
   const asset = state.assets.find((item) => item.id === assetId);
-  if (!asset) throw new Error('This station does not exist.');
+  if (!asset) throw new Error(tr('This station does not exist.', "Cette centrale n'existe pas."));
   const tech = cfg.technologies[asset.technologyId];
   const emission = (item: Asset) => item.outputMW * cfg.technologies[item.technologyId].co2TonnesPerMWh;
   const isRetired = asset.status === 'retired';
@@ -70,11 +72,12 @@ export function stationReport(state: GameState, cfg: GameConfig, assetId: string
 
 export function projectReport(state: GameState, cfg: GameConfig, projectId: string): ProjectReport {
   const project = state.projects.find((item) => item.id === projectId);
-  if (!project) throw new Error('This project is finished or no longer exists.');
-  const { id, technologyId, name, plotId, units, ratedMW, startedAtHour, opensAtHour, paidUSD } = project;
+  if (!project) throw new Error(tr('This project is finished or no longer exists.', "Ce projet est terminé ou n'existe plus."));
+  const { id, technologyId, plotId, units, ratedMW, startedAtHour, opensAtHour, paidUSD } = project;
+  const plot = findPlot(cfg, plotId);
   return {
-    id, technologyId, name, plotId, units, ratedMW, startedAtHour, opensAtHour, paidUSD,
-    plotName: findPlot(cfg, plotId)?.name ?? plotId,
+    id, technologyId, name: nameOf(project), plotId, units, ratedMW, startedAtHour, opensAtHour, paidUSD,
+    plotName: plot ? plotName(plot) : plotId,
     progress: Math.min(1, (state.hour - startedAtHour) / (opensAtHour - startedAtHour)),
     refundUSD: refundUSD(state, cfg, project),
   };
@@ -87,8 +90,8 @@ export function forecast(state: GameState, cfg: GameConfig): Forecast {
   const event = cfg.stressEvent;
   const events: UpcomingEvent[] = [];
   const spells = [
-    { kind: 'dry', start: event.dryStart, end: event.dryEnd, title: 'Dry season', text: `Rivers bring ${percent(1 - event.inflowFactor)} less water` },
-    { kind: 'cold', start: event.coldStart, end: event.coldEnd, title: 'Cold winter', text: `Demand is about ${percent(event.demandFactor - 1)} higher than usual` },
+    { kind: 'dry', start: event.dryStart, end: event.dryEnd, title: tr('Dry season', 'Saison sèche'), text: tr(`Rivers bring ${percent(1 - event.inflowFactor)} less water`, `Les rivières apportent ${percent(1 - event.inflowFactor)} d'eau en moins`) },
+    { kind: 'cold', start: event.coldStart, end: event.coldEnd, title: tr('Cold winter', 'Hiver froid'), text: tr(`Demand is about ${percent(event.demandFactor - 1)} higher than usual`, `La demande dépasse la normale d'environ ${percent(event.demandFactor - 1)}`) },
   ] as const;
   const horizon = monthStart(state.hour, 24);
   for (const { kind, start, end, title, text } of spells) {
@@ -97,15 +100,15 @@ export function forecast(state: GameState, cfg: GameConfig): Forecast {
     if (to <= state.hour || from >= horizon) continue;
     const worst = worstOf(months.filter((month) => month.startHour >= from && month.startHour < to));
     events.push({
-      hour: from, kind, title: worst ? `${title}: up to ${mw(worst.shortMW)} short` : title,
-      text: `${text} until the end of ${monthOnly(to - 1)}.`,
+      hour: from, kind, title: worst ? tr(`${title}: up to ${mw(worst.shortMW)} short`, `${title} : il pourrait manquer ${mw(worst.shortMW)}`) : title,
+      text: tr(`${text} until the end of ${monthOnly(to - 1)}.`, `${text} jusqu'à fin ${monthOnly(to - 1)}.`),
     });
   }
-  for (const project of state.projects) events.push({ hour: project.opensAtHour, kind: 'opens', title: `${project.name} opens`, text: supplyText(cfg, project) });
+  for (const project of state.projects) events.push({ hour: project.opensAtHour, kind: 'opens', title: tr(`${project.name} opens`, `Mise en service : ${nameOf(project)}`), text: supplyText(cfg, project) });
   for (const asset of state.assets) {
     if (asset.status === 'retired') continue;
-    if (asset.retiresAtHour !== null) events.push({ hour: asset.retiresAtHour, kind: 'closes', title: `${asset.name} closes`, text: `The valley loses up to ${mw(asset.ratedMW)}.` });
-    if (asset.status === 'reactivating' && asset.reactivatesAtHour !== null) events.push({ hour: asset.reactivatesAtHour, kind: 'restarts', title: `${asset.name} restarts`, text: `Can supply up to ${mw(Math.min(asset.ratedMW, asset.limitMW))} again.` });
+    if (asset.retiresAtHour !== null) events.push({ hour: asset.retiresAtHour, kind: 'closes', title: tr(`${asset.name} closes`, `Fermeture : ${nameOf(asset)}`), text: tr(`The valley loses up to ${mw(asset.ratedMW)}.`, `La vallée perd jusqu'à ${mw(asset.ratedMW)}.`) });
+    if (asset.status === 'reactivating' && asset.reactivatesAtHour !== null) events.push({ hour: asset.reactivatesAtHour, kind: 'restarts', title: tr(`${asset.name} restarts`, `Redémarrage : ${nameOf(asset)}`), text: tr(`Can supply up to ${mw(Math.min(asset.ratedMW, asset.limitMW))} again.`, `Peut de nouveau fournir jusqu'à ${mw(Math.min(asset.ratedMW, asset.limitMW))}.`) });
   }
   return { months, events: events.sort((a, b) => a.hour - b.hour), reserve: reserveTest(months) };
 }
@@ -134,11 +137,11 @@ function moneyLines(state: GameState, cfg: GameConfig, totals: Map<string, numbe
     const amountUSD = totals.get(`run:${asset.id}`);
     if (amountUSD === undefined) return [];
     const burnsFuel = cfg.technologies[asset.technologyId].co2TonnesPerMWh > 0 || asset.technologyId === 'nuclear_smr';
-    return [{ key: `run:${asset.id}`, label: `${asset.name}: ${burnsFuel ? 'fuel and upkeep' : 'upkeep'}`, amountUSD, assetId: asset.id }];
+    return [{ key: `run:${asset.id}`, label: `${nameOf(asset)}${tr(': ', ' : ')}${burnsFuel ? tr('fuel and upkeep', 'combustible et entretien') : tr('upkeep', 'entretien')}`, amountUSD, assetId: asset.id }];
   });
   const line = (key: string, label: string): MoneyLine => ({ key, label, amountUSD: totals.get(key) ?? 0, assetId: null });
-  const extra = [line('refund', 'Refunds for cancelled projects'), line('closing', 'Closing stations')].filter((item) => item.amountUSD !== 0);
-  return [line('funding', 'Government funding'), ...stations.sort((a, b) => a.amountUSD - b.amountUSD), line('building', 'Building'), ...extra];
+  const extra = [line('refund', tr('Refunds for cancelled projects', 'Remboursements de projets annulés')), line('closing', tr('Closing stations', 'Fermeture de centrales'))].filter((item) => item.amountUSD !== 0);
+  return [line('funding', tr('Government funding', 'Financement public')), ...stations.sort((a, b) => a.amountUSD - b.amountUSD), line('building', tr('Building', 'Construction')), ...extra];
 }
 
 export function moneyReport(state: GameState, cfg: GameConfig): MoneyReport {
@@ -175,12 +178,13 @@ export function moneyReport(state: GameState, cfg: GameConfig): MoneyReport {
 const LONGEST_PROJECTION_YEARS = 20;
 
 function carbonAdvice(state: GameState, cfg: GameConfig, top: { name: string; tonnes: number; asset: Asset | undefined } | undefined): string {
-  if (!top || top.tonnes <= 0) return 'Your stations make no carbon now. The budget stays as it is.';
+  if (!top || top.tonnes <= 0) return tr('Your stations make no carbon now. The budget stays as it is.', "Vos centrales n'émettent pas de carbone en ce moment. Le budget reste tel quel.");
   const isActive = top.asset && top.asset.status !== 'retired' && top.asset.status !== 'mothballed';
-  if (!top.asset || !isActive) return `Most of it came from ${top.asset ? inSentence(top.asset) : top.name}, which no longer runs. That saves carbon every day.`;
+  if (!top.asset || !isActive) return tr(`Most of it came from ${top.asset ? inSentence(top.asset) : top.name}, which no longer runs. That saves carbon every day.`, `${capital(top.asset ? inSentence(top.asset) : top.name)} en a émis le plus, mais ne tourne plus. Cela économise du carbone chaque jour.`);
   const name = capital(inSentence(top.asset));
-  const cleanWord = state.assets.some((item) => item.status === 'operating' && cfg.technologies[item.technologyId].co2TonnesPerMWh === 0) ? 'your cleaner stations cannot' : 'nothing else can';
-  return `${name} makes most of it. It runs when ${cleanWord} cover demand, so more clean supply cuts carbon straight away. You can also limit how much it runs, if there is enough other supply.`;
+  const cleanWord = state.assets.some((item) => item.status === 'operating' && cfg.technologies[item.technologyId].co2TonnesPerMWh === 0) ? tr('your cleaner stations cannot', 'vos centrales plus propres ne peuvent pas') : tr('nothing else can', 'rien d’autre ne peut');
+  return tr(`${name} makes most of it. It runs when ${cleanWord} cover demand, so more clean supply cuts carbon straight away. You can also limit how much it runs, if there is enough other supply.`,
+    `${name} en émet le plus. Elle tourne quand ${cleanWord} couvrir la demande : produire plus proprement réduit donc tout de suite le carbone. Vous pouvez aussi limiter son utilisation, si le reste de la production suffit.`);
 }
 
 export function carbonReport(state: GameState, cfg: GameConfig): CarbonReport {
@@ -196,7 +200,7 @@ export function carbonReport(state: GameState, cfg: GameConfig): CarbonReport {
   const lastYear = state.assets
     .map((asset) => ({ asset, tonnes: year.reduce((sum, month) => sum + (month.byAsset[asset.id] ?? 0), 0) }))
     .filter(({ asset, tonnes }) => asset.status !== 'retired' || tonnes > 0)
-    .map(({ asset, tonnes }) => ({ assetId: asset.id, name: asset.name, tonnes }))
+    .map(({ asset, tonnes }) => ({ assetId: asset.id, name: nameOf(asset), tonnes }))
     .sort((a, b) => b.tonnes - a.tonnes);
 
   let used = 0;
@@ -208,6 +212,6 @@ export function carbonReport(state: GameState, cfg: GameConfig): CarbonReport {
     budgetTonnes, usedTonnes, leftTonnes, yearsLeft, lastYear, soFar,
     ifNothingChanges: [{ hour: state.hour, leftTonnes }, { hour: state.hour + Math.round(years * HOURS_PER_YEAR), leftTonnes: Math.max(0, leftTonnes - years * tonnesPerYear) }],
     advice: hours > 0 ? carbonAdvice(state, cfg, top && { ...top, asset: state.assets.find((asset) => asset.id === top.assetId) })
-      : `Every MWh from burning fuel uses up some of the budget. ${number(state.last.co2Tonnes)} tonnes an hour right now.`,
+      : tr(`Every MWh from burning fuel uses up some of the budget. ${number(state.last.co2Tonnes)} tonnes an hour right now.`, `Chaque MWh obtenu en brûlant un combustible use une partie du budget. En ce moment : ${number(state.last.co2Tonnes)} tonnes par heure.`),
   };
 }

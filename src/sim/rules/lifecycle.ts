@@ -4,7 +4,8 @@ import type { Asset, GameState, Project } from '../../contract/state';
 import { announce, clearAlert } from './alerts';
 import { closingCostUSD, noteNegativeCash, post } from './books';
 import { findPlot } from './quotes';
-import { capital, inSentence, money, number } from './words';
+import { capital, inSentence, money, nameOf, number } from './words';
+import { tr } from '../../contract/language';
 
 /** A new dam's lake fills while it is being built, so it opens half full (game assumption). */
 export const NEW_RESERVOIR_LEVEL = 0.5;
@@ -24,11 +25,11 @@ function addReservoir(state: GameState, plot: PlotConfig, assetId: string): stri
 export function supplyText(cfg: GameConfig, project: Project): string {
   const size = `${number(project.ratedMW)} MW`;
   switch (project.technologyId) {
-    case 'solar': return `It adds up to ${size} when the sun shines.`;
-    case 'onshore_wind': return `It adds up to ${size} when the wind blows.`;
-    case 'battery': return `It starts empty. It charges when there is clean electricity to spare, then supplies up to ${size} for a few hours.`;
-    case 'hydro': return findPlot(cfg, project.plotId)?.hydro ? `It adds up to ${size} while its reservoir has water.` : 'There is no river here, so it makes no electricity.';
-    default: return `It can supply up to ${size}.`;
+    case 'solar': return tr(`It adds up to ${size} when the sun shines.`, `Il ajoute jusqu'à ${size} quand le soleil brille.`);
+    case 'onshore_wind': return tr(`It adds up to ${size} when the wind blows.`, `Il ajoute jusqu'à ${size} quand le vent souffle.`);
+    case 'battery': return tr(`It starts empty. It charges when there is clean electricity to spare, then supplies up to ${size} for a few hours.`, `Elle commence vide. Elle se charge quand il y a de l'électricité propre en trop, puis fournit jusqu'à ${size} pendant quelques heures.`);
+    case 'hydro': return findPlot(cfg, project.plotId)?.hydro ? tr(`It adds up to ${size} while its reservoir has water.`, `Il ajoute jusqu'à ${size} tant que son réservoir contient de l'eau.`) : tr('There is no river here, so it makes no electricity.', "Il n'y a pas de rivière ici, donc il ne produit pas d'électricité.");
+    default: return tr(`It can supply up to ${size}.`, `Cette centrale peut fournir jusqu'à ${size}.`);
   }
 }
 
@@ -46,10 +47,10 @@ function openProject(state: GameState, cfg: GameConfig, project: Project): void 
     outputMW: 0, chargingMW: 0, monthlyMWh: [],
   };
   state.assets.push(asset);
-  announce(state, {
-    kind: `opened:${id}`, severity: 'good', title: `${project.name} is open`, text: supplyText(cfg, project),
-    suggestion: 'See what it is doing', destination: { panel: 'station', assetId: id },
-  });
+  announce(state, () => ({
+    kind: `opened:${id}`, severity: 'good', title: tr(`${project.name} is open`, `Mise en service : ${nameOf(project)}`), text: supplyText(cfg, project),
+    suggestion: tr('See what it is doing', "Voir ce qui s'y passe"), destination: { panel: 'station', assetId: id },
+  }));
 }
 
 /** Closes for good. The station stays in the list for statistics; its plot becomes free. */
@@ -73,17 +74,19 @@ export function updateLifecycle(state: GameState, cfg: GameConfig): void {
     if (asset.retiresAtHour !== null && asset.retiresAtHour <= state.hour) {
       const costUSD = closingCostUSD(cfg, asset);
       closeStation(state, cfg, asset);
-      announce(state, {
-        kind: `closed:${asset.id}`, severity: 'info', title: `${asset.name} has closed`, text: `As you planned, ${inSentence(asset)} closed for good. It cost ${money(costUSD)}.`,
-        suggestion: 'Check that the valley has enough supply for the next months', destination: { panel: 'plan' },
-      });
+      announce(state, () => ({
+        kind: `closed:${asset.id}`, severity: 'info', title: tr(`${nameOf(asset)} has closed`, `Fermeture : ${nameOf(asset)}`),
+        text: tr(`As you planned, ${inSentence(asset)} closed for good. It cost ${money(costUSD)}.`, `Comme prévu, ${inSentence(asset)} a fermé définitivement. Cela a coûté ${money(costUSD)}.`),
+        suggestion: tr('Check that the valley has enough supply for the next months', 'Vérifiez que la vallée produira assez dans les prochains mois'), destination: { panel: 'plan' },
+      }));
     } else if (asset.status === 'reactivating' && asset.reactivatesAtHour !== null && asset.reactivatesAtHour <= state.hour) {
       asset.status = 'operating';
       asset.reactivatesAtHour = null;
-      announce(state, {
-        kind: `restarted:${asset.id}`, severity: 'good', title: `${asset.name} is running again`, text: `${capital(inSentence(asset))} can supply up to ${number(Math.min(asset.ratedMW, asset.limitMW))} MW.`,
-        suggestion: 'See what it is doing', destination: { panel: 'station', assetId: asset.id },
-      });
+      announce(state, () => ({
+        kind: `restarted:${asset.id}`, severity: 'good', title: tr(`${nameOf(asset)} is running again`, `De nouveau en marche : ${nameOf(asset)}`),
+        text: tr(`${capital(inSentence(asset))} can supply up to ${number(Math.min(asset.ratedMW, asset.limitMW))} MW.`, `${capital(inSentence(asset))} peut fournir jusqu'à ${number(Math.min(asset.ratedMW, asset.limitMW))} MW.`),
+        suggestion: tr('See what it is doing', "Voir ce qui s'y passe"), destination: { panel: 'station', assetId: asset.id },
+      }));
     }
   }
   const ready = state.projects.filter((project) => project.opensAtHour <= state.hour);

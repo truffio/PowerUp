@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { commandSchema } from '../contract/commands';
 import { BUILDABLE, technologyIdSchema, type GameConfig } from '../contract/config';
 import { GOAL_IDS, STATE_VERSION, type GameState } from '../contract/state';
+import { tr } from '../contract/language';
 
 export const SAVE_FORMAT = 'power-balance-save';
 /** A long game is well below this. Counted in characters. */
@@ -23,11 +24,11 @@ export type ReadResult =
   /** `detail` is for developers. */
   | { ok: false; reason: 'foreign' | 'unsupported' | 'damaged'; message: string; detail: string };
 
-export const DAMAGED = 'This saved game is damaged and cannot be opened. Your other games are not affected.';
-const NOT_OURS = 'This file is not a Power Balance game.';
-const OTHER_VERSION = 'This game was saved by a different version of Power Balance and cannot be opened here.';
-const OTHER_NUMBERS = 'This game was saved with different game figures (prices, weather or rules) and cannot be opened here.';
-const OTHER_LEVEL = 'This game was played on a map or level that is not available here.';
+export const damagedText = (): string => tr('This saved game is damaged and cannot be opened. Your other games are not affected.', "Cette partie est abîmée et ne peut pas être ouverte. Vos autres parties ne sont pas touchées.");
+const notOurs = (): string => tr('This file is not a Power Balance game.', "Ce fichier n'est pas une partie de Power Balance.");
+const otherVersion = (): string => tr('This game was saved by a different version of Power Balance and cannot be opened here.', 'Cette partie vient d’une autre version de Power Balance et ne peut pas être ouverte ici.');
+const otherNumbers = (): string => tr('This game was saved with different game figures (prices, weather or rules) and cannot be opened here.', "Cette partie utilise d'autres chiffres (prix, météo ou règles) et ne peut pas être ouverte ici.");
+const otherLevel = (): string => tr('This game was played on a map or level that is not available here.', "Cette partie utilise une carte ou un niveau qui n'est pas disponible ici.");
 
 /** Rounding can leave a tiny negative amount, so zero is not an exact limit. */
 const SLACK = 0.001;
@@ -80,6 +81,7 @@ function stateSchema(cfg: GameConfig) {
   ]);
   const alert = z.strictObject({
     id, kind: id, severity: z.enum(['info', 'good', 'warning', 'danger']), title: text, text, suggestion: text, destination, sinceHour: hour,
+    fr: z.strictObject({ title: text, text, suggestion: text }).optional(),
   });
 
   return z.strictObject({
@@ -147,16 +149,16 @@ export function createSaveFormat(cfg: GameConfig): SaveFormat {
 
   /** What the save says about itself is checked first, so that an old save is not called damaged. */
   function read(value: unknown): ReadResult {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return refuse('foreign', NOT_OURS);
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return refuse('foreign', notOurs());
     const head = value as Partial<Record<keyof SaveRecord, unknown>>;
-    if (head.format !== SAVE_FORMAT) return refuse('foreign', NOT_OURS);
-    if (typeof head.version === 'number' && head.version !== STATE_VERSION) return refuse('unsupported', OTHER_VERSION);
-    if (typeof head.parameterSet === 'string' && head.parameterSet !== cfg.parameterSet) return refuse('unsupported', OTHER_NUMBERS);
-    if (typeof head.difficultyId === 'string' && head.difficultyId !== cfg.difficulty.id) return refuse('unsupported', OTHER_LEVEL);
+    if (head.format !== SAVE_FORMAT) return refuse('foreign', notOurs());
+    if (typeof head.version === 'number' && head.version !== STATE_VERSION) return refuse('unsupported', otherVersion());
+    if (typeof head.parameterSet === 'string' && head.parameterSet !== cfg.parameterSet) return refuse('unsupported', otherNumbers());
+    if (typeof head.difficultyId === 'string' && head.difficultyId !== cfg.difficulty.id) return refuse('unsupported', otherLevel());
     const scenarioId = (head.state as { scenarioId?: unknown } | null | undefined)?.scenarioId;
-    if (typeof scenarioId === 'string' && scenarioId !== cfg.scenarioId) return refuse('unsupported', OTHER_LEVEL);
+    if (typeof scenarioId === 'string' && scenarioId !== cfg.scenarioId) return refuse('unsupported', otherLevel());
     const result = schema.safeParse(value);
-    return result.success ? { ok: true, record: result.data } : refuse('damaged', DAMAGED, z.prettifyError(result.error));
+    return result.success ? { ok: true, record: result.data } : refuse('damaged', damagedText(), z.prettifyError(result.error));
   }
 
   return {
@@ -166,10 +168,10 @@ export function createSaveFormat(cfg: GameConfig): SaveFormat {
     }),
     read,
     readText(source) {
-      if (source.length > MAX_FILE_LENGTH) return refuse('foreign', 'This file is too big to be a Power Balance game.');
+      if (source.length > MAX_FILE_LENGTH) return refuse('foreign', tr('This file is too big to be a Power Balance game.', 'Ce fichier est trop gros pour être une partie de Power Balance.'));
       let value: unknown;
       try { value = JSON.parse(source); } catch {
-        return source.includes(SAVE_FORMAT) ? refuse('damaged', DAMAGED, 'not valid JSON') : refuse('foreign', NOT_OURS);
+        return source.includes(SAVE_FORMAT) ? refuse('damaged', damagedText(), 'not valid JSON') : refuse('foreign', notOurs());
       }
       return read(value);
     },

@@ -3,6 +3,7 @@ import { useSnapshot } from '../../contract/client';
 import { useUi } from '../../contract/uiState';
 import { openGlossary, useLearn } from './store';
 import { TIPS } from './tipList';
+import { tr } from '../../contract/language';
 
 export function TipLayer() {
   const snapshot = useSnapshot();
@@ -31,11 +32,11 @@ export function TipLayer() {
 
   if (quiet || !tip) return null;
   return (
-    <aside className="learn-card learn-tip" aria-label="Tip" aria-live="polite">
-      <p><strong>Tip</strong> {tip.text}</p>
+    <aside className="learn-card learn-tip" aria-label={tr('Tip', 'Conseil')} aria-live="polite">
+      <p><strong>{tr('Tip', 'Conseil')}</strong> {tip.text}</p>
       <div className="learn-actions">
-        <button type="button" className="button primary" onClick={() => markSeen(tip.id)}>Got it</button>
-        <button type="button" className="button" onClick={() => { markSeen(tip.id); openGlossary(tip.entryId); }}>Tell me more</button>
+        <button type="button" className="button primary" onClick={() => markSeen(tip.id)}>{tr('Got it', 'Compris')}</button>
+        <button type="button" className="button" onClick={() => { markSeen(tip.id); openGlossary(tip.entryId); }}>{tr('Tell me more', 'En savoir plus')}</button>
       </div>
     </aside>
   );

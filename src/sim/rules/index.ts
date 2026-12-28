@@ -9,7 +9,9 @@ import { carbonReport, forecast, historyReport, moneyReport, projectReport, stat
 import { resultsReport } from './results';
 import { updateSavings } from './savings';
 import { updateAlerts } from './watch';
+import { tr } from '../../contract/language';
 
+export { readableAlert } from './alerts';
 export { applyMoneyAndCarbon, nextFunding } from './books';
 export { applyCommand } from './commands';
 export { recordHour } from './history';
@@ -33,7 +35,7 @@ export function updateProgress(state: GameState, cfg: GameConfig): void {
 
 function plotOf(cfg: GameConfig, plotId: string) {
   const plot = findPlot(cfg, plotId);
-  if (!plot) throw new Error('This plot does not exist.');
+  if (!plot) throw new Error(tr('This plot does not exist.', "Ce terrain n'existe pas."));
   return plot;
 }
 

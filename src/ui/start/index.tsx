@@ -3,14 +3,16 @@ import difficultyJson from '../../../config/difficulty-levels.json';
 import { useClient } from '../../contract/client';
 import { loadGameConfig } from '../../contract/config';
 import { useUi } from '../../contract/uiState';
-import { money, mw, SOURCE_NAMES, tonnes, yearDate } from '../common';
+import { levelName, scenarioName } from '../../contract/names';
+import { LanguageSwitch, money, mw, SOURCE_NAMES, tonnes, yearDate } from '../common';
 import { OpenFile } from '../menu/OpenFile';
 import { SaveList, useSaves } from '../menu/SaveList';
 import valley from './valley.webp';
 import './start.css';
+import { tr, wordTable } from '../../contract/language';
 
 /** What each level is like, in a few words. Only levels in this list can be played. */
-const PLAYABLE: Record<string, string> = { elementary: 'Build, observe, learn' };
+const PLAYABLE: Record<string, string> = wordTable({ elementary: 'Build, observe, learn' }, { elementary: 'Construire, observer, apprendre' });
 
 /** A power line with one lamp on it, lit: the whole game in one drawing. */
 function PowerLine() {
@@ -35,10 +37,10 @@ function Facts() {
     .join(', ');
   const months = cfg.rules.victory.monthsInARow;
   const facts: [string, string][] = [
-    ['You start with', plants],
-    ['Cash', `${money(cfg.initialCashUSD)}, plus funding every ${cfg.funding.intervalMonths} months`],
-    ['Carbon budget', tonnes(cfg.carbonBudgetTonnes)],
-    ['Goal', months === 12 ? 'One clean, reliable year' : `${months} clean, reliable months in a row`],
+    [tr('You start with', 'Au départ'), plants],
+    [tr('Cash', 'Argent'), tr(`${money(cfg.initialCashUSD)}, plus funding every ${cfg.funding.intervalMonths} months`, `${money(cfg.initialCashUSD)}, plus un financement tous les ${cfg.funding.intervalMonths} mois`)],
+    [tr('Carbon budget', 'Budget carbone'), tonnes(cfg.carbonBudgetTonnes)],
+    [tr('Goal', 'Objectif'), months === 12 ? tr('One clean, reliable year', 'Une année propre et sans pénurie') : tr(`${months} clean, reliable months in a row`, `${months} mois de suite propres et sans pénurie`)],
   ];
   return (
     <dl className="start-facts">
@@ -71,54 +73,55 @@ export function StartScreen() {
   const start = (tutorial: 'off' | 'running') => run(async () => {
     await client.newGame();
     enter(tutorial);
-  }, 'The game could not be started. Reload the page and try again.');
+  }, tr('The game could not be started. Reload the page and try again.', "La partie n'a pas pu commencer. Rechargez la page et réessayez."));
   const resume = (id: string) => run(async () => {
     const result = await client.load(id);
     if (result.ok) enter('off');
     else { setProblem(result.message); refresh(); }
-  }, 'This saved game could not be opened. Your other games are not affected.');
+  }, tr('This saved game could not be opened. Your other games are not affected.', "Cette partie n'a pas pu être ouverte. Vos autres parties ne sont pas touchées."));
 
   return (
     <main className="start">
+      <div className="start-language"><LanguageSwitch /></div>
       <header className="start-title">
         <h1>Power Balance</h1>
         <PowerLine />
-        <p>Keep the lights on. Clean up the grid.</p>
+        <p>{tr('Keep the lights on. Clean up the grid.', 'Gardez la lumière allumée. Produisez plus proprement.')}</p>
       </header>
 
       <div className="start-columns">
         <article className="start-valley">
-          <img src={valley} width={1536} height={705} alt="The valley: a dam and its lake, a river, an old power plant with two chimneys, and a town among mountains." />
+          <img src={valley} width={1536} height={705} alt={tr('The valley: a dam and its lake, a river, an old power plant with two chimneys, and a town among mountains.', 'La vallée : un barrage et son lac, une rivière, une vieille centrale à deux cheminées et une ville entre les montagnes.')} />
           <div className="start-story">
-            <h2>{loadGameConfig().scenarioName}</h2>
-            <p>A mountain town with a dam and an old coal plant. Replace the coal before the carbon budget runs out.</p>
+            <h2>{scenarioName(loadGameConfig().scenarioId, loadGameConfig().scenarioName)}</h2>
+            <p>{tr('A mountain town with a dam and an old coal plant. Replace the coal before the carbon budget runs out.', 'Une ville de montagne avec un barrage et une vieille centrale au charbon. Remplacez le charbon avant que le budget carbone soit épuisé.')}</p>
             <Facts />
           </div>
         </article>
 
-        <section className="start-choose" aria-label="Start a game">
+        <section className="start-choose" aria-label={tr('Start a game', 'Commencer une partie')}>
           <fieldset className="start-levels">
-            <legend>Choose a level</legend>
+            <legend>{tr('Choose a level', 'Choisissez un niveau')}</legend>
             {difficultyJson.modes.map((mode) => {
               const playable = mode.id in PLAYABLE;
               return (
                 <label key={mode.id} className="start-level">
                   <input type="radio" name="start-level" value={mode.id} checked={playable} disabled={!playable} readOnly />
-                  <span><strong>{mode.label}</strong><span>{PLAYABLE[mode.id] ?? 'Coming later'}</span></span>
+                  <span><strong>{levelName(mode)}</strong><span>{PLAYABLE[mode.id] ?? tr('Coming later', 'Plus tard')}</span></span>
                 </label>
               );
             })}
           </fieldset>
 
           <div className="start-actions">
-            <button type="button" className="button primary" disabled={busy} onClick={() => void start('running')}>Start with tutorial</button>
-            <button type="button" className="button" disabled={busy} onClick={() => void start('off')}>Start without tutorial</button>
+            <button type="button" className="button primary" disabled={busy} onClick={() => void start('running')}>{tr('Start with tutorial', 'Commencer avec le tutoriel')}</button>
+            <button type="button" className="button" disabled={busy} onClick={() => void start('off')}>{tr('Start without tutorial', 'Commencer sans tutoriel')}</button>
             {latest && (
               <button type="button" className="button start-continue" disabled={busy} onClick={() => void resume(latest.id)}>
-                Continue: {yearDate(latest.hour)}
+                {tr('Continue: ', 'Continuer : ')}{yearDate(latest.hour)}
               </button>
             )}
-            <button type="button" className="button" aria-expanded={opening} onClick={() => setOpening(!opening)}>Open a saved game</button>
+            <button type="button" className="button" aria-expanded={opening} onClick={() => setOpening(!opening)}>{tr('Open a saved game', 'Ouvrir une partie enregistrée')}</button>
           </div>
           {problem && <p className="note danger" role="alert">{problem}</p>}
 
@@ -126,7 +129,7 @@ export function StartScreen() {
             <div className="start-saved" ref={(element) => element?.scrollIntoView?.({ block: 'nearest' })}>
               <SaveList saves={saves} onChanged={refresh} onLoaded={() => enter('off')} />
               <OpenFile onLoaded={() => enter('off')} />
-              <p className="muted">Saves stay in this browser on this device. Clearing browser data removes them.</p>
+              <p className="muted">{tr('Saves stay in this browser on this device. Clearing browser data removes them.', 'Les parties restent dans ce navigateur, sur cet appareil. Effacer les données du navigateur les supprime.')}</p>
             </div>
           )}
         </section>

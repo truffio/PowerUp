@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { BuildQuote } from '../../contract/queries';
 import { PLAIN_NAMES } from './words';
+import { tr } from '../../contract/language';
 
 interface Props {
   quote: BuildQuote;
@@ -31,8 +32,8 @@ export function PoorSiteDialog({ quote, busy, onLook, onBuild, onCancel }: Props
       onCancel={(event) => { event.preventDefault(); onCancel(); }}
       onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); } }}
     >
-      <h2 id={titleId}><span aria-hidden="true">▲ </span>This is a poor place for {PLAIN_NAMES[quote.technologyId].withArticle}</h2>
-      <p id={textId}>You can still build it. Here is what to expect:</p>
+      <h2 id={titleId}><span aria-hidden="true">▲ </span>{tr('This is a poor place for ', 'Mauvais endroit pour ')}{PLAIN_NAMES[quote.technologyId].withArticle}</h2>
+      <p id={textId}>{tr('You can still build it. Here is what to expect:', 'Vous pouvez quand même construire. Voici à quoi vous attendre :')}</p>
       <dl className="build-consequences">
         {quote.consequences.map((item) => (
           <div key={item.kind}><dt>{item.title}</dt><dd>{item.text}</dd></div>
@@ -40,14 +41,14 @@ export function PoorSiteDialog({ quote, busy, onLook, onBuild, onCancel }: Props
       </dl>
       {better && (
         <div className="card">
-          <h3>Better place: {better.name}</h3>
+          <h3>{tr('Better place: ', 'Meilleur endroit : ')}{better.name}</h3>
           <p className="muted">{better.reason}</p>
         </div>
       )}
       <div className="build-warning-actions">
-        {better && <button type="button" className="button primary build-wide" onClick={() => onLook(better.plotId)}>Look at {better.name}</button>}
-        <button type="button" className="button" disabled={busy} onClick={onBuild}>Build here anyway</button>
-        <button type="button" className="button" onClick={onCancel}>Cancel</button>
+        {better && <button type="button" className="button primary build-wide" onClick={() => onLook(better.plotId)}>{tr('Look at ', 'Voir ')}{better.name}</button>}
+        <button type="button" className="button" disabled={busy} onClick={onBuild}>{tr('Build here anyway', 'Construire ici quand même')}</button>
+        <button type="button" className="button" onClick={onCancel}>{tr('Cancel', 'Annuler')}</button>
       </div>
     </dialog>
   );

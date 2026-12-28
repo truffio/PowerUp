@@ -5,8 +5,16 @@ import { newState } from './saves';
 
 export { expect };
 
-/** Every test fails on any error in the page or in the simulation's background thread. */
-export const test = base.extend<{ consoleErrors: string[] }>({
+/**
+ * Every test fails on any error in the page or in the simulation's background thread. The game starts in
+ * French; these tests read the English text unless they say `test.use({ english: false })`.
+ */
+export const test = base.extend<{ english: boolean; consoleErrors: string[] }>({
+  english: [true, { option: true }],
+  page: async ({ page, english }, provide) => {
+    if (english) await page.addInitScript(() => { if (localStorage.getItem('powerup.settings') === null) localStorage.setItem('powerup.settings', '{"language":"en"}'); });
+    await provide(page);
+  },
   consoleErrors: [async ({ page }, use) => {
     const errors: string[] = [];
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });

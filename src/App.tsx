@@ -32,11 +32,13 @@ export function App() {
   const playing = useSnapshot() !== null;
   const ended = useSnapshot()?.outcome != null;
   const open = useUi((ui) => ui.open);
-  const { biggerText, lessMovement } = useUi((ui) => ui.settings);
+  // Drawing again from here down is also what puts every screen in a newly chosen language.
+  const { biggerText, lessMovement, language } = useUi((ui) => ui.settings);
   useEffect(() => {
     document.documentElement.dataset.text = biggerText ? 'bigger' : 'normal';
     document.documentElement.dataset.movement = lessMovement ? 'less' : 'normal';
-  }, [biggerText, lessMovement]);
+    document.documentElement.lang = language;
+  }, [biggerText, lessMovement, language]);
 
   if (!playing) return <StartScreen />;
   if (ended) return <ResultsScreen />;

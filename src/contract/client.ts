@@ -1,5 +1,6 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { Command, CommandResult } from './commands';
+import type { Language } from './language';
 import type { AnswerTo, Query } from './queries';
 import type { Snapshot, Speed } from './snapshot';
 
@@ -16,6 +17,8 @@ export interface GameClient {
   send(command: Command): Promise<CommandResult>;
   ask<Q extends Query>(query: Q): Promise<AnswerTo<Q>>;
   setSpeed(speed: Speed): void;
+  /** The language of everything the simulation writes. The page's own is set with the settings. */
+  setLanguage(language: Language): void;
   /** Back to the start screen. The game is autosaved first. */
   leave(): Promise<void>;
   listSaves(): Promise<SaveInfo[]>;

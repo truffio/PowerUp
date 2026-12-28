@@ -8,15 +8,21 @@ import { monthStart } from '../../sim/calendar';
 import { useCommand, useGuide } from '../build/shared';
 import { longDate, money, monthName, mw, mwh, Panel, percent, SOURCE_NAMES, tonnes, useAnswer } from '../common';
 import './station.css';
+import { tr, wordTable } from '../../contract/language';
 
 type Command = ReturnType<typeof useCommand>;
 
-const STATUS: Record<StationView['status'], { mark: string; word: string }> = {
+const STATUS: Record<StationView['status'], { mark: string; word: string }> = wordTable({
   operating: { mark: '●', word: 'Running' },
   mothballed: { mark: '‖', word: 'Paused' },
   reactivating: { mark: '↻', word: 'Restarting' },
   retired: { mark: '■', word: 'Closed for good' },
-};
+}, {
+  operating: { mark: '●', word: 'En marche' },
+  mothballed: { mark: '‖', word: 'En pause' },
+  reactivating: { mark: '↻', word: 'Redémarrage en cours' },
+  retired: { mark: '■', word: 'Fermeture définitive' },
+});
 
 /** The same day and time, a number of calendar months later. */
 function monthsLater(hour: number, months: number): number {
@@ -29,24 +35,24 @@ function Facts({ station, report }: { station: StationView; report: StationRepor
   return (
     <dl className="station-facts">
       <div>
-        <dt>Making now</dt>
+        <dt>{tr('Making now', 'Production actuelle')}</dt>
         <dd>
-          {station.outputMW > 0 ? `${mw(station.outputMW)} of ${mw(station.ratedMW)} at most` : `Nothing (0 of ${mw(station.ratedMW)} at most)`}
+          {station.outputMW > 0 ? tr(`${mw(station.outputMW)} of ${mw(station.ratedMW)} at most`, `${mw(station.outputMW)} sur ${mw(station.ratedMW)} au plus`) : tr(`Nothing (0 of ${mw(station.ratedMW)} at most)`, `Rien (0 sur ${mw(station.ratedMW)} au plus)`)}
         </dd>
-        {station.limitMW < station.ratedMW && <dd className="station-sub">Limited to {mw(station.limitMW)}</dd>}
+        {station.limitMW < station.ratedMW && <dd className="station-sub">{tr('Limited to ', 'Limite : ')}{mw(station.limitMW)}</dd>}
       </div>
       {report && (
         <>
-          <div><dt>Running cost</dt><dd>{report.lastMonthCostUSD > 0 ? `about ${money(report.lastMonthCostUSD)} last month` : `about ${money(report.fixedCostUSDPerYear)} a year, plus fuel if it burns any`}</dd></div>
+          <div><dt>{tr('Running cost', 'Coût de fonctionnement')}</dt><dd>{report.lastMonthCostUSD > 0 ? tr(`about ${money(report.lastMonthCostUSD)} last month`, `environ ${money(report.lastMonthCostUSD)} le mois dernier`) : tr(`about ${money(report.fixedCostUSDPerYear)} a year, plus fuel if it burns any`, `environ ${money(report.fixedCostUSDPerYear)} par an, plus le combustible éventuel`)}</dd></div>
           <div>
-            <dt>Carbon</dt>
+            <dt>{tr('Carbon', 'Carbone')}</dt>
             <dd>
               {report.co2TonnesPerHour > 0
-                ? `${tonnes(report.co2TonnesPerHour)} an hour${report.highestEmitter ? ' (most in the valley)' : ''}`
-                : 'None right now'}
+                ? tr(`${tonnes(report.co2TonnesPerHour)} an hour${report.highestEmitter ? ' (most in the valley)' : ''}`, `${tonnes(report.co2TonnesPerHour)} par heure${report.highestEmitter ? ' (le plus de la vallée)' : ''}`)
+                : tr('None right now', 'Aucun en ce moment')}
             </dd>
           </div>
-          <div><dt>Last 12 months</dt><dd>{report.yearShare === null ? 'Too new to say' : `ran at ${percent(report.yearShare)} of maximum`}</dd></div>
+          <div><dt>{tr('Last 12 months', '12 derniers mois')}</dt><dd>{report.yearShare === null ? tr('Too new to say', 'Trop récent pour le dire') : tr(`ran at ${percent(report.yearShare)} of maximum`, `${percent(report.yearShare)} du maximum`)}</dd></div>
         </>
       )}
     </dl>
@@ -55,28 +61,31 @@ function Facts({ station, report }: { station: StationView; report: StationRepor
 
 function Battery({ station }: { station: StationView }) {
   const battery = station.battery!;
-  const state = battery.mode === 'charging' ? `Charging at ${mw(battery.chargingMW)}` : battery.mode === 'supplying' ? `Supplying ${mw(station.outputMW)}` : 'Idle: not charging or supplying';
+  const state = battery.mode === 'charging' ? tr(`Charging at ${mw(battery.chargingMW)}`, `En charge : ${mw(battery.chargingMW)}`) : battery.mode === 'supplying' ? tr(`Supplying ${mw(station.outputMW)}`, `Fournit ${mw(station.outputMW)}`) : tr('Idle: not charging or supplying', 'Au repos : ni charge, ni production');
   const lost = 1 - loadGameConfig().technologies.battery.roundTripEfficiency;
   return (
-    <section className="card station-store" aria-label="Stored electricity">
-      <h3>Stored: {mwh(battery.storedMWh)} of {mwh(battery.capacityMWh)}</h3>
-      <progress aria-label="How full the battery is" max={battery.capacityMWh} value={battery.storedMWh} />
+    <section className="card station-store" aria-label={tr('Stored electricity', 'Électricité stockée')}>
+      <h3>{tr(`Stored: ${mwh(battery.storedMWh)} of ${mwh(battery.capacityMWh)}`, `Stocké : ${mwh(battery.storedMWh)} sur ${mwh(battery.capacityMWh)}`)}</h3>
+      <progress aria-label={tr('How full the battery is', 'Niveau de la batterie')} max={battery.capacityMWh} value={battery.storedMWh} />
       <p><strong>{state}</strong></p>
-      <p className="muted">A battery makes no electricity. About {percent(lost)} is lost on the way in and out.</p>
+      <p className="muted">{tr(`A battery makes no electricity. About ${percent(lost)} is lost on the way in and out.`, `Une batterie ne produit pas d'électricité. Environ ${percent(lost)} se perd à l'entrée et à la sortie.`)}</p>
     </section>
   );
 }
 
-const TRENDS = { rising: '▲ The water level is rising', falling: '▼ The water level is falling', steady: '● The water level is steady' };
+const TRENDS = wordTable(
+  { rising: '▲ The water level is rising', falling: '▼ The water level is falling', steady: '● The water level is steady' },
+  { rising: '▲ Le niveau de l’eau monte', falling: '▼ Le niveau de l’eau baisse', steady: '● Le niveau de l’eau est stable' },
+);
 
 function Reservoir({ station }: { station: StationView }) {
   const water = station.reservoir!;
   return (
-    <section className="card station-store" aria-label="Water behind the dam">
-      <h3>Water left: {mwh(water.levelMWh)} ({percent(water.share)} full)</h3>
-      <progress aria-label="How full the reservoir is" max={water.capacityMWh} value={water.levelMWh} />
+    <section className="card station-store" aria-label={tr('Water behind the dam', 'Eau derrière le barrage')}>
+      <h3>{tr(`Water left: ${mwh(water.levelMWh)} (${percent(water.share)} full)`, `Eau restante : ${mwh(water.levelMWh)} (rempli à ${percent(water.share)})`)}</h3>
+      <progress aria-label={tr('How full the reservoir is', 'Niveau du réservoir')} max={water.capacityMWh} value={water.levelMWh} />
       <p><strong>{TRENDS[water.trend]}</strong></p>
-      <p className="muted">It can hold {mwh(water.capacityMWh)}. When the water runs out, the dam can only use what the river brings.</p>
+      <p className="muted">{tr(`It can hold ${mwh(water.capacityMWh)}. When the water runs out, the dam can only use what the river brings.`, `Il peut contenir ${mwh(water.capacityMWh)}. Quand il n'y a plus d'eau, le barrage ne peut utiliser que ce que la rivière apporte.`)}</p>
     </section>
   );
 }
@@ -87,29 +96,29 @@ function Limit({ station, report, command }: { station: StationView; report: Sta
   const [draft, setDraft] = useState<number | null>(null);
   const value = draft ?? station.limitMW;
   const set = (next: number) => setDraft(Math.max(0, Math.min(station.ratedMW, next)));
-  const words = value >= station.ratedMW ? `Up to ${mw(station.ratedMW)} (no limit)` : `Up to ${mw(value)}`;
+  const words = value >= station.ratedMW ? tr(`Up to ${mw(station.ratedMW)} (no limit)`, `Jusqu'à ${mw(station.ratedMW)} (sans limite)`) : tr(`Up to ${mw(value)}`, `Jusqu'à ${mw(value)}`);
   const apply = async () => {
     if (!(await command.run({ type: 'setLimit', assetId: station.id, limitMW: value }))) setDraft(null);
   };
   const shortage = report?.closing.worstShortMW ?? 0;
   return (
     <section className="station-limit" aria-labelledby={headingId} {...guide('limit')}>
-      <h3 id={headingId}>Limit how much it runs</h3>
+      <h3 id={headingId}>{tr('Limit how much it runs', 'Limiter la production')}</h3>
       <div className="station-slider">
-        <button type="button" className="button" aria-label="Lower the limit by 10 MW" disabled={value <= 0} onClick={() => set(value - 10)}>−</button>
+        <button type="button" className="button" aria-label={tr('Lower the limit by 10 MW', 'Baisser la limite de 10 MW')} disabled={value <= 0} onClick={() => set(value - 10)}>−</button>
         <input
           type="range" min={0} max={station.ratedMW} step={10} value={value} aria-labelledby={headingId} aria-valuetext={words}
           onChange={(event) => set(Number(event.target.value))}
         />
-        <button type="button" className="button" aria-label="Raise the limit by 10 MW" disabled={value >= station.ratedMW} onClick={() => set(value + 10)}>+</button>
+        <button type="button" className="button" aria-label={tr('Raise the limit by 10 MW', 'Relever la limite de 10 MW')} disabled={value >= station.ratedMW} onClick={() => set(value + 10)}>+</button>
       </div>
       <div className="station-row">
         <p>{words}</p>
-        <button type="button" className="button primary" disabled={command.busy || value === station.limitMW} onClick={() => void apply()}>Set limit</button>
+        <button type="button" className="button primary" disabled={command.busy || value === station.limitMW} onClick={() => void apply()}>{tr('Set limit', 'Appliquer')}</button>
       </div>
       {value < station.limitMW && shortage > 0 && (
         <p className="note warning" role="status">
-          <span aria-hidden="true">▲ </span>Careful: without this station you could be up to {mw(shortage)} short, so a low limit may cause a shortage.
+          <span aria-hidden="true">▲ </span>{tr(`Careful: without this station you could be up to ${mw(shortage)} short, so a low limit may cause a shortage.`, `Attention : sans cette centrale, il pourrait manquer jusqu'à ${mw(shortage)}. Une limite basse peut donc causer une pénurie.`)}
         </p>
       )}
     </section>
@@ -132,36 +141,36 @@ function CloseConfirm({ station, report, projects, hour, command, onDone }: {
   };
   return (
     <section className="card station-confirm" aria-labelledby={headingId}>
-      <h3 id={headingId} ref={heading} tabIndex={-1}>Close {station.name} for good?</h3>
-      <p>Closing costs {money(costUSD)}. <strong>It cannot be undone.</strong> The station can never run again.</p>
-      {station.retiresAtHour !== null && <p>It is planned to close on {longDate(station.retiresAtHour)}.</p>}
+      <h3 id={headingId} ref={heading} tabIndex={-1}>{tr(`Close ${station.name} for good?`, `Fermer définitivement : ${station.name} ?`)}</h3>
+      <p>{tr(`Closing costs ${money(costUSD)}. `, `La fermeture coûte ${money(costUSD)}. `)}<strong>{tr('It cannot be undone.', "C'est définitif.")}</strong>{tr(' The station can never run again.', ' La centrale ne pourra plus jamais tourner.')}</p>
+      {station.retiresAtHour !== null && <p>{tr(`It is planned to close on ${longDate(station.retiresAtHour)}.`, `Fermeture prévue le ${longDate(station.retiresAtHour)}.`)}</p>}
       <div className={`note${worstShortMW > 0 ? ' danger' : ''}`}>
         {worstShortMW > 0 && (
-          <p><strong><span aria-hidden="true">▲ </span>Closing it now would cause a shortage of up to about {mw(worstShortMW)}{worstHour !== null && `, in ${monthName(worstHour)}`}.</strong></p>
+          <p><strong><span aria-hidden="true">▲ </span>{tr(`Closing it now would cause a shortage of up to about ${mw(worstShortMW)}${worstHour === null ? '' : `, in ${monthName(worstHour)}`}.`, `Fermer maintenant causerait une pénurie d'environ ${mw(worstShortMW)} au pire${worstHour === null ? '' : `, en ${monthName(worstHour)}`}.`)}</strong></p>
         )}
         <p>{text}</p>
       </div>
       <div className="station-actions">
-        <button type="button" className="button danger" disabled={command.busy} onClick={() => void retire(null)}>Close now</button>
-        <button type="button" className="button" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>Close on a date</button>
+        <button type="button" className="button danger" disabled={command.busy} onClick={() => void retire(null)}>{tr('Close now', 'Fermer maintenant')}</button>
+        <button type="button" className="button" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>{tr('Close on a date', 'Fermer à une date')}</button>
         {choosing && (
-          <div className="station-dates" role="group" aria-label="When to close">
+          <div className="station-dates" role="group" aria-label={tr('When to close', 'Quand fermer')}>
             {[3, 6, 12].map((months) => {
               const at = monthsLater(hour, months);
               return (
                 <button type="button" key={months} className="button" disabled={command.busy} onClick={() => void retire(at)}>
-                  In {months} months: {longDate(at)}
+                  {tr(`In ${months} months: `, `Dans ${months} mois : `)}{longDate(at)}
                 </button>
               );
             })}
             {projects.map((project) => (
               <button type="button" key={project.id} className="button" disabled={command.busy} onClick={() => void retire(project.opensAtHour)}>
-                When {project.name} opens: {longDate(project.opensAtHour)}
+                {tr(`When ${project.name} opens: `, `Mise en service de ${project.name} : `)}{longDate(project.opensAtHour)}
               </button>
             ))}
           </div>
         )}
-        <button type="button" className="button" disabled={command.busy} onClick={() => void keep()}>Keep it open</button>
+        <button type="button" className="button" disabled={command.busy} onClick={() => void keep()}>{tr('Keep it open', 'Ne pas fermer')}</button>
       </div>
     </section>
   );
@@ -177,11 +186,11 @@ export function StationPanel({ assetId }: { assetId: string }) {
 
   if (!snapshot) return null;
   const station = snapshot.stations.find((item) => item.id === assetId);
-  if (!station) return <Panel title="Station"><p>This station is no longer here.</p></Panel>;
+  if (!station) return <Panel title={tr('Station', 'Centrale')}><p>{tr('This station is no longer here.', "Cette centrale n'existe plus.")}</p></Panel>;
 
   const { status, retiresAtHour } = station;
   const plot = snapshot.plots.find((item) => item.id === station.plotId);
-  const subtitle = `${SOURCE_NAMES[station.technologyId]} · ${plot ? `on ${plot.name}` : 'here since before you arrived'}`;
+  const subtitle = `${SOURCE_NAMES[station.technologyId]} · ${plot ? tr(`on ${plot.name}`, plot.name) : tr('here since before you arrived', 'ici avant votre arrivée')}`;
   const closed = status === 'retired';
   const restartDays = report?.mothball.restartDays;
 
@@ -192,24 +201,24 @@ export function StationPanel({ assetId }: { assetId: string }) {
       {command.refusal && <p className="note danger" role="alert">{command.refusal}</p>}
 
       {closed ? (
-        <p className="note">This station is closed for good. It makes nothing and cannot be opened again.</p>
+        <p className="note">{tr('This station is closed for good. It makes nothing and cannot be opened again.', 'Cette centrale est fermée définitivement. Elle ne produit rien et ne peut pas rouvrir.')}</p>
       ) : (
         <>
           {retiresAtHour !== null && (
             <div className="note warning station-planned">
-              <p><span aria-hidden="true">▲ </span>This station will close for good on <strong>{longDate(retiresAtHour)}</strong>.</p>
-              <button type="button" className="button" disabled={command.busy} onClick={() => void command.run({ type: 'keepOpen', assetId })}>Keep it open</button>
+              <p><span aria-hidden="true">▲ </span>{tr('This station will close for good on ', 'Fermeture définitive de cette centrale le ')}<strong>{longDate(retiresAtHour)}</strong>.</p>
+              <button type="button" className="button" disabled={command.busy} onClick={() => void command.run({ type: 'keepOpen', assetId })}>{tr('Keep it open', 'Ne pas fermer')}</button>
             </div>
           )}
           {status === 'mothballed' && (
             <div className="note station-planned">
-              <p>It is paused and makes nothing.{restartDays !== undefined && ` If you start it today, it can run again from ${longDate(snapshot.hour + restartDays * 24)}.`}</p>
-              <button type="button" className="button primary" disabled={command.busy} onClick={() => void command.run({ type: 'reactivate', assetId })}>Start it again</button>
+              <p>{tr('It is paused and makes nothing.', 'En pause, elle ne produit rien.')}{restartDays !== undefined && tr(` If you start it today, it can run again from ${longDate(snapshot.hour + restartDays * 24)}.`, ` Si vous la relancez aujourd'hui, elle pourra tourner dès le ${longDate(snapshot.hour + restartDays * 24)}.`)}</p>
+              <button type="button" className="button primary" disabled={command.busy} onClick={() => void command.run({ type: 'reactivate', assetId })}>{tr('Start it again', 'Relancer')}</button>
             </div>
           )}
           {status === 'reactivating' && (
             <p className="note">
-              It is starting up and makes nothing yet.{station.reactivatesAtHour !== null && ` It can run again from ${longDate(station.reactivatesAtHour)}.`}
+              {tr('It is starting up and makes nothing yet.', 'Elle redémarre et ne produit encore rien.')}{station.reactivatesAtHour !== null && tr(` It can run again from ${longDate(station.reactivatesAtHour)}.`, ` Elle pourra tourner dès le ${longDate(station.reactivatesAtHour)}.`)}
             </p>
           )}
           <Facts station={station} report={report} />
@@ -228,31 +237,31 @@ export function StationPanel({ assetId }: { assetId: string }) {
                 {status === 'operating' && (
                   <>
                     <button type="button" className="button" disabled={command.busy} {...guide('mothball')} onClick={() => void command.run({ type: 'mothball', assetId })}>
-                      Pause this station
+                      {tr('Pause this station', 'Mettre en pause')}
                     </button>
                     {report && (
                       <div className="station-effect">
                         <p className="muted">
-                          Saves about {money(report.mothball.savesUSDPerYear)} a year. It makes nothing while paused, and starting again takes {report.mothball.restartDays} days.
+                          {tr(`Saves about ${money(report.mothball.savesUSDPerYear)} a year. It makes nothing while paused, and starting again takes ${report.mothball.restartDays} days.`, `Économise environ ${money(report.mothball.savesUSDPerYear)} par an. Aucune production pendant la pause, et le redémarrage prend ${report.mothball.restartDays} jours.`)}
                         </p>
                         {report.mothball.worstShortMW > 0 && (
-                          <p className="station-short"><span aria-hidden="true">▲ </span>Pausing it now could cause a shortage of up to about {mw(report.mothball.worstShortMW)} in winter.</p>
+                          <p className="station-short"><span aria-hidden="true">▲ </span>{tr(`Pausing it now could cause a shortage of up to about ${mw(report.mothball.worstShortMW)} in winter.`, `La pause pourrait causer une pénurie d'environ ${mw(report.mothball.worstShortMW)} au pire, en hiver.`)}</p>
                         )}
                       </div>
                     )}
                   </>
                 )}
                 <button type="button" className="button danger" disabled={!report} {...guide('retire')} onClick={() => { command.clearRefusal(); setClosing(true); }}>
-                  Close for good
+                  {tr('Close for good', 'Fermer définitivement')}
                 </button>
               </div>
               {report && (
                 <section className="card station-ifclosed">
-                  <h3>{report.closing.worstShortMW > 0 && <span aria-hidden="true">▲ </span>}If you close it now</h3>
-                  {report.closing.worstShortMW > 0 && <p><strong>There would be a shortage of up to about {mw(report.closing.worstShortMW)}.</strong></p>}
+                  <h3>{report.closing.worstShortMW > 0 && <span aria-hidden="true">▲ </span>}{tr('If you close it now', 'En cas de fermeture maintenant')}</h3>
+                  {report.closing.worstShortMW > 0 && <p><strong>{tr(`There would be a shortage of up to about ${mw(report.closing.worstShortMW)}.`, `Il y aurait une pénurie d'environ ${mw(report.closing.worstShortMW)} au pire.`)}</strong></p>}
                   <p>{report.closing.text}</p>
-                  {report.co2TonnesPerHour > 0 && <p>Closing saves carbon but never refills the budget.</p>}
-                  <button type="button" className="button" onClick={() => go({ panel: 'plan' })}>See the winter forecast</button>
+                  {report.co2TonnesPerHour > 0 && <p>{tr('Closing saves carbon but never refills the budget.', 'Fermer économise du carbone mais ne remplit jamais le budget.')}</p>}
+                  <button type="button" className="button" onClick={() => go({ panel: 'plan' })}>{tr('See the winter forecast', "Voir les prévisions pour l'hiver")}</button>
                 </section>
               )}
             </>

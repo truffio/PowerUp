@@ -4,6 +4,7 @@ import type { AnswerTo, Query } from '../contract/queries';
 import type { Snapshot } from '../contract/snapshot';
 import { MAX_FILE_LENGTH } from './saveFormat';
 import { PlainError, plainMessage, type FromWorker, type Request, type Results, type ToWorker } from './messages';
+import { tr } from '../contract/language';
 
 /** The part of `Worker` that is needed, so tests can stand in for it. */
 export interface WorkerPort {
@@ -14,7 +15,7 @@ export interface WorkerPort {
 }
 export interface WorkerClient extends GameClient { setVisible(visible: boolean): void; dispose(): void }
 
-const NOT_RUNNING = 'The game could not start in this browser. Reload the page, or try a newer browser.';
+const notRunning = (): string => tr('The game could not start in this browser. Reload the page, or try a newer browser.', "Le jeu n'a pas pu démarrer dans ce navigateur. Rechargez la page ou essayez un navigateur plus récent.");
 
 /** Passes every request to the background thread and keeps its latest snapshot. Starts exactly one worker. */
 export function createWorkerClient(start: () => WorkerPort): WorkerClient {
@@ -27,7 +28,7 @@ export function createWorkerClient(start: () => WorkerPort): WorkerClient {
 
   function stop(): void {
     stopped = true;
-    waiting.forEach(({ reject }) => reject(new PlainError(NOT_RUNNING)));
+    waiting.forEach(({ reject }) => reject(new PlainError(notRunning())));
     waiting.clear();
   }
 
@@ -50,7 +51,7 @@ export function createWorkerClient(start: () => WorkerPort): WorkerClient {
   }
 
   function ask<R extends Request>(request: R): Promise<Results[R['op']]> {
-    if (stopped || !port) return Promise.reject(new PlainError(NOT_RUNNING));
+    if (stopped || !port) return Promise.reject(new PlainError(notRunning()));
     const id = nextId;
     nextId += 1;
     const reply = new Promise<unknown>((resolve, reject) => { waiting.set(id, { resolve, reject }); });
@@ -68,6 +69,7 @@ export function createWorkerClient(start: () => WorkerPort): WorkerClient {
       .catch((error: unknown): CommandResult => ({ ok: false, code: 'unknown', message: plainMessage(error) })),
     ask: <Q extends Query>(query: Q) => ask({ op: 'ask', query }) as Promise<AnswerTo<Q>>,
     setSpeed: (speed) => tell({ op: 'setSpeed', speed }),
+    setLanguage: (language) => tell({ op: 'setLanguage', language }),
     leave: () => ask({ op: 'leave' }),
     listSaves: () => ask({ op: 'listSaves' }),
     save: (name) => orMessage(ask({ op: 'save', name })),
@@ -76,7 +78,7 @@ export function createWorkerClient(start: () => WorkerPort): WorkerClient {
     exportGame: () => ask({ op: 'exportGame' }),
     // Checked here as well, so that a huge file is not copied to the background thread first.
     importGame: async (text) => (text.length > MAX_FILE_LENGTH
-      ? { ok: false, message: 'This file is too big to be a Power Balance game.' }
+      ? { ok: false, message: tr('This file is too big to be a Power Balance game.', 'Ce fichier est trop gros pour être une partie de Power Balance.') }
       : orMessage(ask({ op: 'importGame', text }))),
     setVisible: (visible) => tell({ op: 'setVisible', visible }),
     dispose: () => { stop(); port?.terminate(); },

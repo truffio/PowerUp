@@ -7,26 +7,26 @@ import { TopBar } from './TopBar';
 import { useShortcuts } from './useShortcuts';
 import { useSounds } from './useSounds';
 import './shell.css';
+import { tr, wordTable } from '../../contract/language';
 
-const SCREENS = [
-  { panel: 'plan', label: 'Plan and history' },
-  { panel: 'money', label: 'Money and carbon' },
-  { panel: 'goals', label: 'Goals' },
-  { panel: 'glossary', label: 'Glossary' },
-] as const;
+const SCREENS = ['plan', 'money', 'goals', 'glossary'] as const;
+const LABELS: Record<(typeof SCREENS)[number], string> = wordTable(
+  { plan: 'Plan and history', money: 'Money and carbon', goals: 'Goals', glossary: 'Glossary' },
+  { plan: 'Plan et historique', money: 'Argent et carbone', goals: 'Objectifs', glossary: 'Lexique' },
+);
 
 function Screens() {
   const open = useUi((ui) => ui.open);
   const go = useUi((ui) => ui.go);
   const guide = useGuide();
   return (
-    <nav className="shell-nav" aria-label="Screens">
-      {SCREENS.map(({ panel, label }) => (
+    <nav className="shell-nav" aria-label={tr('Screens', 'Écrans')}>
+      {SCREENS.map((panel) => (
         <button
           key={panel} type="button" className="button" {...guide(`nav-${panel}`)}
           aria-pressed={open?.panel === panel} onClick={() => go(open?.panel === panel ? null : { panel })}
         >
-          {label}
+          {LABELS[panel]}
         </button>
       ))}
     </nav>
@@ -41,7 +41,7 @@ export function Shell() {
   if (!snapshot) return null;
   return (
     <div className="shell">
-      <h1 className="visually-hidden">Power Balance: {snapshot.scenarioName}, {snapshot.difficultyLabel} level</h1>
+      <h1 className="visually-hidden">{tr(`Power Balance: ${snapshot.scenarioName}, ${snapshot.difficultyLabel} level`, `Power Balance : ${snapshot.scenarioName}, niveau ${snapshot.difficultyLabel}`)}</h1>
       <TopBar snapshot={snapshot} />
       <div className="shell-body">
         <Alerts snapshot={snapshot} />

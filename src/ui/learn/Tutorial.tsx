@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSnapshot } from '../../contract/client';
 import type { Snapshot } from '../../contract/snapshot';
 import type { Destination } from '../../contract/state';
+import { currentLanguage, tr } from '../../contract/language';
 import { useUi } from '../../contract/uiState';
 import { useAnswer } from '../common';
 import { batteryPlot, solarPlot, STEP_COUNT, stepResult, viewStep, type StepContext } from './steps';
@@ -83,9 +84,9 @@ function Card({ snapshot, progress }: { snapshot: Snapshot; progress: Progress }
     if (result === null) {
       if (ran !== progress.ran) setProgress({ ...progress, ran });
     } else if (progress.step === STEP_COUNT - 1) {
-      setProgress({ ...progress, finished: true, note: result });
+      setProgress({ ...progress, finished: true, note: result, language: currentLanguage() });
     } else {
-      setProgress({ ...progress, step: progress.step + 1, stepHour: snapshot.hour, ran: false, note: result });
+      setProgress({ ...progress, step: progress.step + 1, stepHour: snapshot.hour, ran: false, note: result, language: currentLanguage() });
     }
   });
 
@@ -102,17 +103,17 @@ function Card({ snapshot, progress }: { snapshot: Snapshot; progress: Progress }
   };
 
   return (
-    <section className="learn-card learn-tutorial" aria-label="Tutorial" data-target={view.highlight ?? undefined}>
+    <section className="learn-card learn-tutorial" aria-label={tr('Tutorial', 'Tutoriel')} data-target={view.highlight ?? undefined}>
       <div aria-live="polite">
-        <p className="muted">Step {progress.step + 1} of {STEP_COUNT}</p>
-        {progress.note && <p className="note good learn-result">✓ {progress.note}</p>}
+        <p className="muted">{tr(`Step ${progress.step + 1} of ${STEP_COUNT}`, `Étape ${progress.step + 1} sur ${STEP_COUNT}`)}</p>
+        {progress.note && (progress.language ?? 'en') === currentLanguage() && <p className="note good learn-result">✓ {progress.note}</p>}
         <h3>{view.title}</h3>
         {view.body.map((line) => <p key={line}>{line}</p>)}
       </div>
       <div className="learn-actions">
         {progress.finished
-          ? <button type="button" className="button primary" onClick={() => end('done')}>Finish tutorial</button>
-          : <button type="button" className="button" onClick={() => end('skipped')}>Skip tutorial</button>}
+          ? <button type="button" className="button primary" onClick={() => end('done')}>{tr('Finish tutorial', 'Terminer le tutoriel')}</button>
+          : <button type="button" className="button" onClick={() => end('skipped')}>{tr('Skip tutorial', 'Passer le tutoriel')}</button>}
       </div>
     </section>
   );

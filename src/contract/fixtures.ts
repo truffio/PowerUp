@@ -239,6 +239,8 @@ export function createFakeClient(name: ExampleName = 'main'): FakeClient {
     send: async (command) => { client.sent.push(command); return { ok: true }; },
     ask: async (query) => answer(snapshot ?? MAIN, query) as never,
     setSpeed: (speed) => { if (snapshot) set({ ...snapshot, speed }); },
+    // The example data is in English only.
+    setLanguage: () => {},
     leave: async () => set(null),
     listSaves: async () => [...saves],
     save: async (label) => { saves.push({ id: `s${saves.length}`, name: label, kind: 'named', savedAt: Date.now(), hour: EXAMPLE_HOUR, damaged: false }); return { ok: true }; },

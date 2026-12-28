@@ -4,6 +4,7 @@ import type { Destination } from '../contract/state';
 import type { Settings } from '../contract/uiState';
 import { longDate, monthName, mw, mwh, percent, shortDate, SOURCE_NAMES } from '../ui/common/format';
 import { BLACKOUT_ORDER, COAL, DAM, PLOTS, TOWN, type Place } from './layout';
+import { tr, wordTable } from '../contract/language';
 
 /** Turns the facts in a snapshot into what the map shows. No drawing here, so it can be tested. */
 export interface Label {
@@ -62,7 +63,8 @@ export function placeOfStation(station: Pick<StationView, 'plotId' | 'technology
 
 const isAsleep = (station: StationView): boolean => station.status !== 'operating';
 const isWind = (id: TechnologyId): boolean => id === 'onshore_wind' || id === 'offshore_wind';
-const reservoirWords = (reservoir: NonNullable<StationView['reservoir']>): string => `${percent(reservoir.share)} full, ${reservoir.trend}`;
+const TRENDS = wordTable({ rising: 'rising', falling: 'falling', steady: 'steady' }, { rising: 'en hausse', falling: 'en baisse', steady: 'stable' });
+const reservoirWords = (reservoir: NonNullable<StationView['reservoir']>): string => tr(`${percent(reservoir.share)} full, ${TRENDS[reservoir.trend]}`, `rempli à ${percent(reservoir.share)}, ${TRENDS[reservoir.trend]}`);
 
 function plumeOf(station: StationView, share: number): StationLook['plume'] {
   if (share <= 0) return null;
@@ -94,28 +96,30 @@ function stationLabel(station: StationView, plotName: string | null): Label | nu
   if (!place) return null;
   const source = SOURCE_NAMES[station.technologyId];
   const named = (text: string): string => (plotName === null ? text : `${source} ${text}`);
-  let line = plotName === null ? mw(station.outputMW) : `${source} ${Math.round(station.outputMW)} of ${mw(station.ratedMW)}`;
+  let line = plotName === null ? mw(station.outputMW) : tr(`${source} ${Math.round(station.outputMW)} of ${mw(station.ratedMW)}`, `${source} ${Math.round(station.outputMW)} sur ${mw(station.ratedMW)}`);
   let [detail, symbol, fill]: [string | null, string | null, number | null] = [null, null, null];
   const extra: string[] = [];
   if (station.battery) {
     const { storedMWh, capacityMWh, mode, chargingMW } = station.battery;
     fill = clamp(storedMWh / Math.max(1, capacityMWh));
-    line = `Battery ${percent(fill)} full`;
-    detail = `${mwh(storedMWh)}, ${mode === 'charging' ? `charging ${mw(chargingMW)}` : mode === 'supplying' ? `giving ${mw(station.outputMW)}` : fill < 0.005 ? 'empty' : 'waiting'}`;
-  } else if (station.reservoir && plotName !== null) detail = `Water ${reservoirWords(station.reservoir)}`;
-  if (station.status === 'mothballed') { [line, symbol] = [named(plotName === null ? 'Paused, 0 MW' : 'paused, 0 MW'), '❚❚']; }
+    line = tr(`Battery ${percent(fill)} full`, `Batterie à ${percent(fill)}`);
+    const doing = mode === 'charging' ? tr(`charging ${mw(chargingMW)}`, `en charge ${mw(chargingMW)}`) : mode === 'supplying' ? tr(`giving ${mw(station.outputMW)}`, `fournit ${mw(station.outputMW)}`)
+      : fill < 0.005 ? tr('empty', 'vide') : tr('waiting', 'en attente');
+    detail = `${mwh(storedMWh)}, ${doing}`;
+  } else if (station.reservoir && plotName !== null) detail = tr(`Water ${reservoirWords(station.reservoir)}`, `Réservoir ${reservoirWords(station.reservoir)}`);
+  if (station.status === 'mothballed') { [line, symbol] = [named(plotName === null ? tr('Paused, 0 MW', 'En pause, 0 MW') : tr('paused, 0 MW', 'en pause, 0 MW')), '❚❚']; }
   else if (station.status === 'reactivating') {
-    [line, symbol] = [named(plotName === null ? 'Starting again' : 'starting again'), '↻'];
-    if (station.reactivatesAtHour !== null) detail = `Ready ${shortDate(station.reactivatesAtHour)}`;
-  } else if (station.status === 'retired') { [line, symbol, detail, fill] = [named(plotName === null ? 'Closed for good' : 'closed for good'), '✕', null, null]; }
-  else if (station.retiresAtHour !== null) detail = `Closes ${monthName(station.retiresAtHour)}`;
-  else if (isWind(station.technologyId)) extra.push(station.outputMW > 0 ? 'The turbines are turning.' : 'The turbines are standing still.');
-  else if (station.technologyId === 'nuclear_smr' && station.outputMW > 0) extra.push('The white cloud is water vapour, not smoke.');
-  else if (station.reservoir && plotName === null) extra.push(`Reservoir ${reservoirWords(station.reservoir)}.`);
+    [line, symbol] = [named(plotName === null ? tr('Starting again', 'Redémarrage') : tr('starting again', 'redémarre')), '↻'];
+    if (station.reactivatesAtHour !== null) detail = tr(`Ready ${shortDate(station.reactivatesAtHour)}`, `Prêt le ${shortDate(station.reactivatesAtHour)}`);
+  } else if (station.status === 'retired') { [line, symbol, detail, fill] = [named(plotName === null ? tr('Closed for good', 'Fermeture définitive') : tr('closed for good', 'hors service')), '✕', null, null]; }
+  else if (station.retiresAtHour !== null) detail = tr(`Closes ${monthName(station.retiresAtHour)}`, `Ferme en ${monthName(station.retiresAtHour)}`);
+  else if (isWind(station.technologyId)) extra.push(station.outputMW > 0 ? tr('The turbines are turning.', 'Les éoliennes tournent.') : tr('The turbines are standing still.', "Les éoliennes sont à l'arrêt."));
+  else if (station.technologyId === 'nuclear_smr' && station.outputMW > 0) extra.push(tr('The white cloud is water vapour, not smoke.', "Le nuage blanc est de la vapeur d'eau, pas de la fumée."));
+  else if (station.reservoir && plotName === null) extra.push(tr(`Reservoir ${reservoirWords(station.reservoir)}.`, `Réservoir ${reservoirWords(station.reservoir)}.`));
   const title = plotName ?? station.name;
   return {
     id: station.plotId ?? station.id, kind: 'station', place, destination: { panel: 'station', assetId: station.id }, title, line, detail, symbol, fill, urgent: false,
-    name: [`${title}, ${line}${detail ? `, ${detail}` : ''}.`, ...extra, 'See this station.'].join(' '),
+    name: [`${title}, ${line}${detail ? `, ${detail}` : ''}.`, ...extra, tr('See this station.', 'Voir cette centrale.')].join(' '),
   };
 }
 
@@ -124,21 +128,21 @@ function projectLabel(project: ProjectView, plotName: string): Label | null {
   if (!place) return null;
   // Never says 100% before it opens.
   const done = Math.min(99, Math.floor(clamp(project.progress) * 100));
-  const line = `${SOURCE_NAMES[project.technologyId]}: ${done}% built`;
-  const detail = `Opens ${longDate(project.opensAtHour)}`;
+  const line = tr(`${SOURCE_NAMES[project.technologyId]}: ${done}% built`, `${SOURCE_NAMES[project.technologyId]} : ${done} % construit`);
+  const detail = tr(`Opens ${longDate(project.opensAtHour)}`, `Prêt le ${longDate(project.opensAtHour)}`);
   return {
     id: project.plotId, kind: 'project', place, destination: { panel: 'project', projectId: project.id }, title: plotName, line, detail, symbol: null, fill: clamp(project.progress), urgent: false,
-    name: `${plotName}, ${line}, ${detail}. See this project.`,
+    name: tr(`${plotName}, ${line}, ${detail}. See this project.`, `${plotName}, ${line}, ${detail}. Voir ce projet.`),
   };
 }
 
 function townLabel({ balance }: Snapshot): Label {
   const short = balance.shortMW > SMALLEST_SHORTAGE;
-  const dark = balance.suppliedMW > SMALLEST_SHORTAGE ? 'Some buildings are dark' : 'All buildings are dark';
-  const line = short ? `${balance.shortMW < 0.5 ? 'Less than 1 MW' : mw(balance.shortMW)} short` : `${mw(balance.demandMW)} used`;
+  const dark = balance.suppliedMW > SMALLEST_SHORTAGE ? tr('Some buildings are dark', 'Des bâtiments sont dans le noir') : tr('All buildings are dark', 'Tout est dans le noir');
+  const line = short ? tr(`${balance.shortMW < 0.5 ? 'Less than 1 MW' : mw(balance.shortMW)} short`, `il manque ${balance.shortMW < 0.5 ? 'moins de 1 MW' : mw(balance.shortMW)}`) : tr(`${mw(balance.demandMW)} used`, `${mw(balance.demandMW)} utilisés`);
   return {
-    id: 'town', kind: 'town', place: TOWN, destination: { panel: 'plan' }, title: `Town: ${line}`, line: short ? dark : '', detail: null, symbol: short ? '⚠' : null, fill: null, urgent: short,
-    name: `Town: ${line}. ${short ? `${dark}. ` : ''}See the plan and history.`,
+    id: 'town', kind: 'town', place: TOWN, destination: { panel: 'plan' }, title: tr(`Town: ${line}`, `Ville : ${line}`), line: short ? dark : '', detail: null, symbol: short ? '⚠' : null, fill: null, urgent: short,
+    name: `${tr('Town: ', 'Ville : ')}${line}. ${short ? `${dark}. ` : ''}${tr('See the plan and history.', "Voir le plan et l'historique.")}`,
   };
 }
 
@@ -167,6 +171,10 @@ export function skyOf({ weather, date }: Pick<Snapshot, 'weather' | 'date'>): Sk
   return { season: date.season, night, cloud, windSpeed: WIND[weather.wind], tint: blend(light, blend(0x000000, light, 0.78), grey), lamps: clamp((night - 0.35) / 0.4) };
 }
 
+const FRENCH_WEATHER = {
+  winter: 'hiver', spring: 'printemps', summer: 'été', autumn: 'automne', clear: 'ciel clair', cloudy: 'ciel nuageux', overcast: 'ciel couvert', calm: 'pas de vent', light: 'vent léger', strong: 'vent fort',
+};
+
 export function lookOf(snapshot: Snapshot): MapLook {
   const { stations, projects, plots, balance, weather, date } = snapshot;
   const labels: (Label | null)[] = stations.filter((station) => station.plotId === null).map((station) => stationLabel(station, null));
@@ -177,14 +185,14 @@ export function lookOf(snapshot: Snapshot): MapLook {
     const project = occupant?.kind === 'project' ? projects.find((item) => item.id === occupant.id) : undefined;
     const place = PLOTS[plot.id];
     labels.push(station ? stationLabel(station, plot.name) : project ? projectLabel(project, plot.name) : place ? {
-      id: plot.id, kind: 'free', place, destination: { panel: 'build', plotId: plot.id }, title: plot.name, line: 'Free plot', detail: null, symbol: null, fill: null, urgent: false,
-      name: `${plot.name}, Free plot. ${plot.note}. Choose what to build here.`,
+      id: plot.id, kind: 'free', place, destination: { panel: 'build', plotId: plot.id }, title: plot.name, line: tr('Free plot', 'Terrain libre'), detail: null, symbol: null, fill: null, urgent: false,
+      name: tr(`${plot.name}, Free plot. ${plot.note}. Choose what to build here.`, `${plot.name}, Terrain libre. ${plot.note}. Choisir quoi construire ici.`),
     } : null);
   }
   // A closed station that has left its plot is gone; the old coal plant stays as an empty shell.
   const standing = stations.filter((station) => station.plotId === null || plots.some((plot) => plot.occupant?.id === station.id));
   const reservoir = stations.find((station) => station.plotId === null && station.reservoir)?.reservoir ?? null;
-  const time = weather.daylight <= 0.02 ? 'Night' : weather.daylight < 0.35 ? 'Low sun' : 'Daytime';
+  const time = weather.daylight <= 0.02 ? tr('Night', 'Nuit') : weather.daylight < 0.35 ? tr('Low sun', 'Soleil bas') : tr('Daytime', 'Jour');
   return {
     labels: labels.filter((label) => label !== null),
     stations: standing.map(lookOfStation).filter((look) => look !== null),
@@ -192,7 +200,8 @@ export function lookOf(snapshot: Snapshot): MapLook {
     sky: skyOf(snapshot),
     dark: darkBuildings(balance.shortMW, balance.demandMW),
     reservoir: reservoir && { share: clamp(reservoir.share), text: reservoirWords(reservoir) },
-    weather: `${time}, ${date.season}, ${weather.sky} sky, ${weather.wind} wind${weather.dry ? ', dry season' : ''}${weather.cold ? ', very cold' : ''}.`,
+    weather: tr(`${time}, ${date.season}, ${weather.sky} sky, ${weather.wind} wind${weather.dry ? ', dry season' : ''}${weather.cold ? ', very cold' : ''}.`,
+      `${time}, ${FRENCH_WEATHER[date.season]}, ${FRENCH_WEATHER[weather.sky]}, ${FRENCH_WEATHER[weather.wind]}${weather.dry ? ', saison sèche' : ''}${weather.cold ? ', très froid' : ''}.`),
   };
 }
 

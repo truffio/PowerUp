@@ -5,25 +5,30 @@ import type { Alert, Destination } from '../../contract/state';
 import { useUi } from '../../contract/uiState';
 import { exactMoney, useGuide } from '../common';
 import { Icon, type IconName } from './Icons';
+import { tr, wordTable } from '../../contract/language';
 
 const VISIBLE = 3;
-const SEVERITY: Record<Alert['severity'], { rank: number; icon: IconName; word: string }> = {
-  danger: { rank: 0, icon: 'short', word: 'Urgent' },
-  warning: { rank: 1, icon: 'short', word: 'Warning' },
-  good: { rank: 2, icon: 'good', word: 'Good news' },
-  info: { rank: 3, icon: 'info', word: 'Note' },
+const SEVERITY: Record<Alert['severity'], { rank: number; icon: IconName }> = {
+  danger: { rank: 0, icon: 'short' },
+  warning: { rank: 1, icon: 'short' },
+  good: { rank: 2, icon: 'good' },
+  info: { rank: 3, icon: 'info' },
 };
+const SEVERITY_WORDS: Record<Alert['severity'], string> = wordTable(
+  { danger: 'Urgent', warning: 'Warning', good: 'Good news', info: 'Note' },
+  { danger: 'Urgent', warning: 'Attention', good: 'Bonne nouvelle', info: 'À noter' },
+);
 
 function actionLabel(destination: Destination, snapshot: Snapshot): string {
   switch (destination.panel) {
-    case 'plan': return 'Open the plan';
-    case 'money': return 'Open money and carbon';
-    case 'goals': return 'Open goals';
-    case 'glossary': return 'Open the glossary';
-    case 'menu': return 'Open the menu';
-    case 'build': return `Show ${snapshot.plots.find((plot) => plot.id === destination.plotId)?.name ?? 'the plot'}`;
-    case 'station': return `Show ${snapshot.stations.find((item) => item.id === destination.assetId)?.name ?? 'the station'}`;
-    case 'project': return `Show ${snapshot.projects.find((item) => item.id === destination.projectId)?.name ?? 'the project'}`;
+    case 'plan': return tr('Open the plan', 'Ouvrir le plan');
+    case 'money': return tr('Open money and carbon', 'Ouvrir Argent et carbone');
+    case 'goals': return tr('Open goals', 'Ouvrir les objectifs');
+    case 'glossary': return tr('Open the glossary', 'Ouvrir le lexique');
+    case 'menu': return tr('Open the menu', 'Ouvrir le menu');
+    case 'build': return tr('Show ', 'Voir : ') + `${snapshot.plots.find((plot) => plot.id === destination.plotId)?.name ?? tr('the plot', 'le terrain')}`;
+    case 'station': return tr('Show ', 'Voir : ') + `${snapshot.stations.find((item) => item.id === destination.assetId)?.name ?? tr('the station', 'la centrale')}`;
+    case 'project': return tr('Show ', 'Voir : ') + `${snapshot.projects.find((item) => item.id === destination.projectId)?.name ?? tr('the project', 'le projet')}`;
   }
 }
 
@@ -38,18 +43,18 @@ function AlertCard({ alert, snapshot, saysPaused }: { alert: Alert; snapshot: Sn
   return (
     <li className={`shell-alert ${alert.severity}${shortage ? ' prominent' : ''}`} {...guide(`alert-${alert.kind}`)}>
       <div className="shell-alert-head">
-        <h2><Icon name={severity.icon} /> <span className="visually-hidden">{severity.word}: </span>{alert.title}</h2>
-        <button type="button" className="shell-dismiss" aria-label={`Dismiss: ${alert.title}`} onClick={dismiss}><Icon name="close" /></button>
+        <h2><Icon name={severity.icon} /> <span className="visually-hidden">{SEVERITY_WORDS[alert.severity]}{tr(': ', ' : ')}</span>{alert.title}</h2>
+        <button type="button" className="shell-dismiss" aria-label={tr(`Dismiss: ${alert.title}`, `Masquer : ${alert.title}`)} onClick={dismiss}><Icon name="close" /></button>
       </div>
       <p>{alert.text}</p>
       <p className="shell-suggestion">{alert.suggestion}</p>
-      {saysPaused && <p className="shell-small">Time is paused. Choose a speed to go on.</p>}
+      {saysPaused && <p className="shell-small">{tr('Time is paused. Choose a speed to go on.', 'Le temps est en pause. Choisissez une vitesse pour continuer.')}</p>}
       <div className="shell-alert-actions">
         {shortage ? (
           <>
-            <button type="button" className="button primary" onClick={() => go(alert.destination)}>Show options</button>
+            <button type="button" className="button primary" onClick={() => go(alert.destination)}>{tr('Show options', 'Que faire ?')}</button>
             <button type="button" className="button" disabled={snapshot.speed === 0} onClick={() => client.setSpeed(0)}>
-              {snapshot.speed === 0 ? 'Time is paused' : 'Pause time'}
+              {snapshot.speed === 0 ? tr('Time is paused', 'Temps en pause') : tr('Pause time', 'Mettre en pause')}
             </button>
           </>
         ) : (
@@ -57,7 +62,7 @@ function AlertCard({ alert, snapshot, saysPaused }: { alert: Alert; snapshot: Sn
         )}
       </div>
       {shortage && nextFunding.amountUSD < nextFunding.fullAmountUSD && (
-        <p className="shell-small">Next funding is reduced by about {exactMoney(nextFunding.fullAmountUSD - nextFunding.amountUSD)}, to {exactMoney(nextFunding.amountUSD)}.</p>
+        <p className="shell-small">{tr(`Next funding is reduced by about ${exactMoney(nextFunding.fullAmountUSD - nextFunding.amountUSD)}, to ${exactMoney(nextFunding.amountUSD)}.`, `Le prochain financement baisse d'environ ${exactMoney(nextFunding.fullAmountUSD - nextFunding.amountUSD)}, à ${exactMoney(nextFunding.amountUSD)}.`)}</p>
       )}
     </li>
   );
@@ -86,11 +91,11 @@ export function Alerts({ snapshot }: { snapshot: Snapshot }) {
     <>
       <Announcer alerts={snapshot.alerts} />
       {(sorted.length > 0 || snapshot.problem !== null) && (
-        <section className="shell-alerts" aria-label="Alerts">
+        <section className="shell-alerts" aria-label={tr('Alerts', 'Alertes')}>
           {snapshot.problem !== null && (
             <div className="shell-alert danger" role="alert">
               <p><Icon name="short" /> {snapshot.problem}</p>
-              <div className="shell-alert-actions"><button type="button" className="button" onClick={() => go({ panel: 'menu' })}>Open the menu</button></div>
+              <div className="shell-alert-actions"><button type="button" className="button" onClick={() => go({ panel: 'menu' })}>{tr('Open the menu', 'Ouvrir le menu')}</button></div>
             </div>
           )}
           <ul>
@@ -100,7 +105,7 @@ export function Alerts({ snapshot }: { snapshot: Snapshot }) {
           </ul>
           {hidden > 0 && (
             <button type="button" className="button shell-more" aria-expanded={all} onClick={() => setAll(!all)}>
-              {all ? 'Show fewer' : `and ${hidden} more`}
+              {all ? tr('Show fewer', 'En montrer moins') : tr(`and ${hidden} more`, `et ${hidden} de plus`)}
             </button>
           )}
         </section>

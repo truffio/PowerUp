@@ -1,3 +1,4 @@
+import { dollars, tr } from '../../contract/language';
 const MINUS = '\u2212';
 
 export interface LedgerText { opening: string; closing: string; lines: string[]; change: string }
@@ -31,9 +32,10 @@ export function ledgerText(openingUSD: number, closingUSD: number, lineUSD: numb
   }
 
   const amount = (units: number) => {
-    if (units === 0) return '$0';
+    if (units === 0) return dollars('0');
     const size = Math.abs(units) * unit;
-    const text = millions ? `$${(size / 1e6).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M` : `$${size.toLocaleString('en-US')}`;
+    const locale = tr('en-US', 'fr-FR');
+    const text = millions ? dollars((size / 1e6).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), true) : dollars(size.toLocaleString(locale));
     return units < 0 ? `${MINUS}${text}` : text;
   };
   const signed = (units: number) => (units > 0 ? `+${amount(units)}` : amount(units));

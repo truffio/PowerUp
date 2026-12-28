@@ -1,6 +1,7 @@
 import type { Command, CommandResult } from '../contract/commands';
 import type { SaveInfo, SaveResult } from '../contract/client';
 import type { Answers, Query } from '../contract/queries';
+import { tr, type Language } from '../contract/language';
 import type { Snapshot, Speed } from '../contract/snapshot';
 
 /** Everything the page can ask of the background thread. */
@@ -10,6 +11,7 @@ export type Request =
   | { op: 'send'; command: Command; gameId: string | null }
   | { op: 'ask'; query: Query }
   | { op: 'setSpeed'; speed: Speed }
+  | { op: 'setLanguage'; language: Language }
   | { op: 'setVisible'; visible: boolean }
   | { op: 'leave' }
   | { op: 'listSaves' }
@@ -24,6 +26,7 @@ export interface Results {
   send: CommandResult;
   ask: Answers[Query['type']];
   setSpeed: void;
+  setLanguage: void;
   setVisible: void;
   leave: void;
   listSaves: SaveInfo[];
@@ -42,5 +45,5 @@ export type FromWorker =
 
 /** An error whose message is ready to show to the player. */
 export class PlainError extends Error {}
-export const GENERAL_PROBLEM = 'Something went wrong inside the game. Please try again.';
-export function plainMessage(error: unknown): string { return error instanceof PlainError ? error.message : GENERAL_PROBLEM; }
+const generalProblem = (): string => tr('Something went wrong inside the game. Please try again.', "Un problème est survenu dans le jeu. Veuillez réessayer.");
+export function plainMessage(error: unknown): string { return error instanceof PlainError ? error.message : generalProblem(); }

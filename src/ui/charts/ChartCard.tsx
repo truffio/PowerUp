@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Pattern, type PatternKind } from './patterns';
+import { tr } from '../../contract/language';
 
 export interface LegendItem { key: string; label: string; color: string; pattern?: PatternKind; dash?: string; shape: 'box' | 'line' | 'triangle' | 'stripes' }
 export interface ChartTable { columns: string[]; rows: string[][] }
@@ -32,12 +33,12 @@ export function ChartCard({ title, table, legend = [], children, note }: {
 }) {
   const [asTable, setAsTable] = useState(false);
   const heading = useId();
-  const action = asTable ? 'Show as a chart' : 'Show as a table';
+  const action = asTable ? tr('Show as a chart', 'Voir le graphique') : tr('Show as a table', 'Voir le tableau');
   return (
     <section className="charts-card" aria-labelledby={heading}>
       <div className="charts-head">
         <h3 id={heading}>{title}</h3>
-        <button type="button" className="button" aria-label={`${action}: ${title}`} onClick={() => setAsTable(!asTable)}>{action}</button>
+        <button type="button" className="button" aria-label={`${action}${tr(': ', ' : ')}${title}`} onClick={() => setAsTable(!asTable)}>{action}</button>
       </div>
       {legend.length > 0 && !asTable && (
         <ul className="charts-legend">

@@ -1,4 +1,5 @@
 /** Round axis steps from zero up to at least `max`. */
+import { tr } from '../../contract/language';
 export function axisTicks(max: number, count = 4): number[] {
   if (!Number.isFinite(max) || max <= 0) return [0, 1];
   const rough = max / count;
@@ -13,7 +14,8 @@ export function axisTicks(max: number, count = 4): number[] {
 
 /** Short axis numbers: `0`, `150`, `2,500`, `80K`, `1.5M`. */
 export function tickText(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })}M`;
-  if (value >= 10_000) return `${(value / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
-  return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const locale = tr('en-US', 'fr-FR');
+  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString(locale, { maximumFractionDigits: 2 })}${tr('M', ' M')}`;
+  if (value >= 10_000) return `${(value / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}${tr('K', ' k')}`;
+  return value.toLocaleString(locale, { maximumFractionDigits: 2 });
 }

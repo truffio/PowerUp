@@ -4,6 +4,7 @@ Newest first. These take precedence over the specification where they differ.
 
 | ID | Date | Decision |
 |---|---|---|
+| D-11 | 2026-12-28 | The game opens in French. English stays available on the start screen and in the menu. The language never changes what happens in a game. |
 | D-10 | 2026-12-28 | The battery's description says that running dams already cover most evenings (#62). |
 | D-09 | 2026-12-28 | Time pauses when a new danger alert appears, at any speed (#60). A dismissed alert that returns as a reminder does not pause again. |
 | D-08 | 2026-12-28 | First playable includes a savings target, saving to a file and a "Less movement" setting. Reading the tutorial aloud waits. |

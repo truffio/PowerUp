@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { Language } from '../../contract/language';
 import { useUi } from '../../contract/uiState';
 
 export interface Progress {
@@ -14,6 +15,8 @@ export interface Progress {
   finished: boolean;
   /** What the step just done showed. */
   note: string;
+  /** The language of the note. A note in the other language is not shown. */
+  language?: Language;
 }
 
 const key = (gameId: string): string => `powerup.tutorial.${gameId}`;

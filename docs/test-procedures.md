@@ -76,6 +76,9 @@ Each objective states what must be shown to a player, then how it is checked. **
 | TO-41.1 | #41 | Sources and assumptions are open | Open "Where our numbers come from". Reference data, game assumptions, subsidy and shortened building times are labelled | E2E |
 | TO-46.1 | #46 | A game can be kept as a file | Save to a file, open it, compare. A damaged file gives a clear message and changes nothing | E2E |
 | TO-47.1 | #47 | Movement can be reduced | With the device preference on, the setting starts on. Switch it, reload: it is remembered and decoration stops | E2E |
+| TO-64.1 | #64 | The game is in French, or English if chosen | Open the game: it is in French. Switch to English and reload: it is kept. Switch back in the menu: the map changes at once | E2E |
+| TO-64.2 | #64 | Nothing is left in English | Visit every main screen in French, on desktop and tablet sizes. No English text, no cut-off control | E2E |
+| TO-64.3 | #64 | The language only changes words | Play the same game in both languages. The saved states are identical | Sim |
 
 ## Results, 2026-12-28
 
@@ -87,6 +90,8 @@ Commit `a6ec406`. All E2E and Sim procedures above pass.
 
 The first run of the browser tests found six faults, in TO-16.1, 20.1, 30.1, 39.1 and 40.1 (two). They are fixed. Later the same day, time was made to pause on a new danger alert (TO-27.2), because at 3x the last warning before a shortage defeat could be under a second. With that change: 425 tests and 71 browser runs pass.
 
+The French version (#64) was added after that: 432 tests, 81 browser runs and 25 balance tests pass. One accessibility test tapped a place beyond the edge of a portrait tablet and could fail; it now opens places with the keyboard.
+
 Not checked: other browsers, real tablets, the sounds by ear, and screen readers in use. The manual checklist below has not been started.
 
 ## Manual checklist
@@ -96,3 +101,4 @@ Not checked: other browsers, real tablets, the sounds by ear, and screen readers
 - [ ] View the game in greyscale and with a colour-blindness filter (#40).
 - [ ] A full game takes about 20 to 45 minutes (spec §4).
 - [ ] The dry season feels like a challenge, not a formality or a trap (#29, #44).
+- [ ] A French speaker reads the whole game in French: simple, natural and correct (#64).

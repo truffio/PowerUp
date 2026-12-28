@@ -189,6 +189,8 @@ export interface Alert {
   suggestion: string;
   destination: Destination;
   sinceHour: number;
+  /** The same words in French. Only in the saved state, and missing in games saved before there was French. */
+  fr?: { title: string; text: string; suggestion: string };
 }
 /** `silenced` maps an alert kind the player dismissed to the hour until which it stays away. */
 export interface AlertState { active: Alert[]; silenced: Record<string, number>; announced: string[] }

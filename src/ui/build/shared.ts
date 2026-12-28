@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useClient } from '../../contract/client';
 import type { Command } from '../../contract/commands';
 import { useUi } from '../../contract/uiState';
+import { tr } from '../../contract/language';
 
 /** Attributes that let the tutorial point at a control. */
 export function useGuide() {
@@ -23,7 +24,7 @@ export function useCommand() {
       if (!result.ok) setRefusal(result.message);
       return result.ok;
     } catch {
-      setRefusal('Something went wrong. Please try again.');
+      setRefusal(tr('Something went wrong. Please try again.', 'Un problème est survenu. Veuillez réessayer.'));
       return false;
     } finally {
       setBusy(false);

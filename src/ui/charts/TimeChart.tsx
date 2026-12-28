@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from '
 import { Pattern, type PatternKind } from './patterns';
 import { axisTicks, tickText } from './scale';
 import { useChartSize } from './size';
+import { tr } from '../../contract/language';
 
 export interface ChartPoint {
   /** Position in time, used when `x` is `time`. */
@@ -107,7 +108,7 @@ export function TimeChart({ name, unit, points, series, format, x = 'slots', fla
   ].map((item) => `${item.label} ${format(item.values[index] ?? 0)}`)
     .concat(flags.filter((flag) => flag.index === index).map((flag) => flag.text))
     .join(', ');
-  const valueText = count === 0 ? 'No data' : `${points[index].label}: ${reading || format(0)}`;
+  const valueText = count === 0 ? tr('No data', 'Pas de données') : `${points[index].label}${tr(': ', ' : ')}${reading || format(0)}`;
 
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     if (event.type === 'pointermove' && event.pointerType !== 'mouse') return;
@@ -128,7 +129,7 @@ export function TimeChart({ name, unit, points, series, format, x = 'slots', fla
       <span ref={probe} className="charts-probe" aria-hidden="true" />
       <div
         ref={box} className="charts-box" role="slider" tabIndex={0} onKeyDown={keys}
-        aria-label={`${name}. Use the arrow keys to read values.`}
+        aria-label={tr(`${name}. Use the arrow keys to read values.`, `${name}. Utilisez les flèches du clavier pour lire les valeurs.`)}
         aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuenow={index + 1} aria-valuetext={valueText}
       >
         <svg width="100%" height={pixelHeight} viewBox={`0 0 ${width} ${pixelHeight}`} preserveAspectRatio="none" aria-hidden="true" onPointerDown={pick} onPointerMove={pick}>
@@ -204,9 +205,9 @@ export function TimeChart({ name, unit, points, series, format, x = 'slots', fla
       </div>
       {count > 0 && (
         <div className="charts-reading">
-          <button type="button" className="button" aria-label={`Earlier value, ${name}`} disabled={index === 0} onClick={() => setPicked(index - 1)}>‹</button>
+          <button type="button" className="button" aria-label={tr(`Earlier value, ${name}`, `Valeur précédente, ${name}`)} disabled={index === 0} onClick={() => setPicked(index - 1)}>‹</button>
           <p><strong>{points[index].label}</strong><br />{reading || format(0)}</p>
-          <button type="button" className="button" aria-label={`Later value, ${name}`} disabled={index === count - 1} onClick={() => setPicked(index + 1)}>›</button>
+          <button type="button" className="button" aria-label={tr(`Later value, ${name}`, `Valeur suivante, ${name}`)} disabled={index === count - 1} onClick={() => setPicked(index + 1)}>›</button>
         </div>
       )}
     </div>

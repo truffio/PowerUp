@@ -1,5 +1,7 @@
 import { loadGameConfig } from '../../contract/config';
+import { tr } from '../../contract/language';
 import { mw, mwh, percent } from '../common';
+import { frenchEntries } from './entriesFrench';
 
 export interface Entry {
   id: string;
@@ -10,11 +12,12 @@ export interface Entry {
   places?: string[];
 }
 
+interface Words { id: string; title: string; text: string[]; places?: string[] }
 const config = loadGameConfig();
 const battery = config.technologies.battery;
 const hours = Math.round(battery.energyMWhPerUnit / battery.unitMW);
 
-export const ENTRIES: readonly Entry[] = [
+const english = (): Words[] => [
   { id: 'power-energy', title: 'MW and MWh', places: ['town'], text: [
     'MW is how fast electricity flows, like water from a tap. MWh is how much you used, like water in a bucket.',
     `A ${mw(battery.unitMW)} battery holding ${mwh(battery.energyMWhPerUnit)} can run at full power for a bit under ${hours} hours.`,
@@ -120,3 +123,13 @@ export const ENTRIES: readonly Entry[] = [
     'It is like an old car: it still goes, but it uses more fuel and smokes more.',
   ] },
 ];
+
+/** Titles and texts are looked up each time, so they follow the language. */
+export const ENTRIES: readonly Entry[] = english().map(({ id, places }) => {
+  const own = () => english().find((entry) => entry.id === id)!;
+  return {
+    id, places,
+    get title() { return tr(own().title, frenchEntries()[id][0]); },
+    get text() { return own().text.map((line, index) => tr(line, frenchEntries()[id][index + 1])); },
+  };
+});

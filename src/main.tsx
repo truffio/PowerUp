@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { GameClientContext, type GameClient } from './contract/client';
+import { useUi } from './contract/uiState';
 import { createClient } from './runtime';
 import './ui/common/theme.css';
 
@@ -17,6 +18,9 @@ async function chooseClient(): Promise<GameClient> {
 }
 
 const client = await chooseClient();
+// The background thread writes text too. It hears of a new language before any screen can ask it something.
+client.setLanguage(useUi.getState().settings.language);
+useUi.subscribe(({ settings }, before) => { if (settings.language !== before.settings.language) client.setLanguage(settings.language); });
 createRoot(document.getElementById('root')!).render(
   <StrictMode><GameClientContext value={client}><App /></GameClientContext></StrictMode>,
 );

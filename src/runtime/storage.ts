@@ -1,5 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import { PlainError } from './messages';
+import { tr } from '../contract/language';
 
 /** Where saves are kept. Values come back unchecked. Failures are `PlainError`s. */
 export interface SaveStore {
@@ -10,12 +11,12 @@ export interface SaveStore {
 }
 
 const STORE = 'saves';
-const UNAVAILABLE = 'This browser does not let the game keep saves. You can keep playing, and save your game to a file instead.';
-const FULL = 'There is no room left on this device for another save. Delete an old save, or save your game to a file instead.';
+const unavailable = (): string => tr('This browser does not let the game keep saves. You can keep playing, and save your game to a file instead.', "Ce navigateur ne permet pas au jeu de garder des sauvegardes. Vous pouvez continuer à jouer et enregistrer votre partie dans un fichier.");
+const noRoom = (): string => tr('There is no room left on this device for another save. Delete an old save, or save your game to a file instead.', "Il n'y a plus de place sur cet appareil pour une autre sauvegarde. Supprimez-en une ancienne, ou enregistrez votre partie dans un fichier.");
 
 function toPlain(error: unknown): PlainError {
   const full = error instanceof Error && error.name === 'QuotaExceededError';
-  return new PlainError(full ? FULL : UNAVAILABLE, { cause: error });
+  return new PlainError(full ? noRoom() : unavailable(), { cause: error });
 }
 
 export function createIndexedDbStore(databaseName = 'power-balance'): SaveStore {

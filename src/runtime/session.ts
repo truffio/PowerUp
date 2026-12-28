@@ -1,13 +1,14 @@
 import type { SaveInfo, SaveResult } from '../contract/client';
 import { commandSchema, type CommandResult } from '../contract/commands';
 import type { GameConfig } from '../contract/config';
+import { currentLanguage, dayOfMonth, isLanguage, MONTHS, setLanguage, tr, type Language } from '../contract/language';
 import type { Snapshot, Speed } from '../contract/snapshot';
 import type { GameState } from '../contract/state';
 import { dateOf, monthStart } from '../sim/calendar';
 import type * as simulation from '../sim/engine';
 import type { Answers, Query } from '../contract/queries';
 import { PlainError, plainMessage, type Request, type Results } from './messages';
-import { createSaveFormat, DAMAGED, type ReadResult, type SaveFormat, type SaveRecord } from './saveFormat';
+import { createSaveFormat, damagedText, type ReadResult, type SaveFormat, type SaveRecord } from './saveFormat';
 import type { SaveStore } from './storage';
 
 export type Engine = Pick<typeof simulation, 'createGame' | 'advance' | 'runCommand' | 'answer' | 'snapshotOf'>;
@@ -39,7 +40,13 @@ const CHUNK_HOURS = 1;
 /** A loaded game is first tried out on a copy for a little over a month. */
 const TRIAL_HOURS = 32 * 24;
 const MAX_NAME_LENGTH = 60;
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+/** For file names: small letters without accents. */
+const plainLetters = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const savedGame = (): string => tr('Saved game', 'Partie enregistrée');
+const startFirst = (): string => tr('Start or open a game first.', "Commencez ou ouvrez d'abord une partie.");
+/** Problems that stay on screen are kept as functions, so that they follow the language. */
+const stoppedProblem = (): string => tr('Something went wrong, so this game has stopped. Open the menu and load your last save.', "Un problème est survenu et cette partie s'est arrêtée. Ouvrez le menu et chargez votre dernière sauvegarde.");
+const autosaveProblem = (): string => tr('Your game could not be saved automatically. Open the menu and save it to a file.', "Votre partie n'a pas pu être enregistrée automatiquement. Ouvrez le menu et enregistrez-la dans un fichier.");
 
 /**
  * Is there a danger the player has not been told about before? One that comes back only because the player
@@ -68,7 +75,7 @@ interface Game {
   /** The simulation stopped with an error, so the state cannot be trusted. */
   broken: boolean;
   /** Shown to the player until it is solved. */
-  problem: string | null;
+  problem: (() => string) | null;
 }
 
 /** Owns the running game. Lives in the background thread, but knows nothing about threads, so tests can drive it. */
@@ -93,6 +100,7 @@ export class Session {
       case 'send': return this.send(request.command, request.gameId);
       case 'ask': return this.ask(request.query);
       case 'setSpeed': return this.setSpeed(request.speed);
+      case 'setLanguage': return this.setLanguage(request.language);
       case 'setVisible': return this.setVisible(request.visible);
       case 'leave': return this.leave();
       case 'listSaves': return this.listSaves();
@@ -130,7 +138,7 @@ export class Session {
     } catch (error) {
       this.options.report?.(error);
       game.broken = true;
-      game.problem = 'Something went wrong, so this game has stopped. Open the menu and load your last save.';
+      game.problem = stoppedProblem;
       game.speed = 0;
       this.publish();
       return;
@@ -159,7 +167,7 @@ export class Session {
   }
 
   private current(): Game {
-    if (!this.game) throw new PlainError('Start or open a game first.');
+    if (!this.game) throw new PlainError(startFirst());
     return this.game;
   }
 
@@ -168,11 +176,11 @@ export class Session {
     this.lastPublished = now();
     this.publishDue = false;
     const { game } = this;
-    publish(game && { ...engine.snapshotOf(game.state, cfg, game.speed, game.id), problem: game.problem });
+    publish(game && { ...engine.snapshotOf(game.state, cfg, game.speed, game.id), problem: game.problem?.() ?? null });
   }
 
   private newGame(seed = this.options.random32()): void {
-    if (!Number.isSafeInteger(seed) || seed < 0) throw new PlainError('The weather number must be a whole number, zero or more.');
+    if (!Number.isSafeInteger(seed) || seed < 0) throw new PlainError(tr('The weather number must be a whole number, zero or more.', 'Le numéro de la météo doit être un nombre entier, zéro ou plus.'));
     const state = this.options.engine.createGame(this.options.cfg, seed);
     this.turn += 1;
     void this.autosave(this.game);
@@ -188,11 +196,11 @@ export class Session {
 
   private send(input: unknown, gameId: string | null): CommandResult {
     const game = this.game;
-    if (!game) return { ok: false, code: 'unknown', message: 'Start or open a game first.' };
-    if (gameId !== null && gameId !== game.id) return { ok: false, code: 'unknown', message: 'Another game was opened, so nothing was changed.' };
-    if (game.broken) return { ok: false, code: 'wrong_state', message: 'Something went wrong in this game. Open your last save to go on.' };
+    if (!game) return { ok: false, code: 'unknown', message: startFirst() };
+    if (gameId !== null && gameId !== game.id) return { ok: false, code: 'unknown', message: tr('Another game was opened, so nothing was changed.', "Une autre partie a été ouverte, donc rien n'a changé.") };
+    if (game.broken) return { ok: false, code: 'wrong_state', message: tr('Something went wrong in this game. Open your last save to go on.', 'Un problème est survenu dans cette partie. Ouvrez votre dernière sauvegarde pour continuer.') };
     const command = commandSchema.safeParse(input);
-    if (!command.success) return { ok: false, code: 'unknown', message: 'That is not possible.' };
+    if (!command.success) return { ok: false, code: 'unknown', message: tr('That is not possible.', "Ce n'est pas possible.") };
     const before = structuredClone(game.state);
     try {
       const result = this.options.engine.runCommand(game.state, this.options.cfg, command.data);
@@ -206,6 +214,12 @@ export class Session {
       game.state = before;
       throw error;
     }
+  }
+
+  private setLanguage(language: Language): void {
+    if (!isLanguage(language) || language === currentLanguage()) return;
+    setLanguage(language);
+    if (this.game) this.publish();
   }
 
   private setSpeed(speed: Speed): void {
@@ -266,12 +280,12 @@ export class Session {
     } catch (error) {
       game.changed = true;
       game.ownsAutosave = ownsAutosave;
-      this.setProblem(game, 'Your game could not be saved automatically. Open the menu and save it to a file.');
+      this.setProblem(game, autosaveProblem);
       this.options.report?.(error);
     }
   }
 
-  private setProblem(game: Game, problem: string | null): void {
+  private setProblem(game: Game, problem: (() => string) | null): void {
     if (game.problem === problem || game.broken) return;
     game.problem = problem;
     if (this.game === game) this.publish();
@@ -287,7 +301,7 @@ export class Session {
     const check = game.broken ? null : this.format.read(record);
     if (check?.ok) return record;
     if (check) this.options.report?.(check.detail);
-    throw new PlainError('Something went wrong in this game, so it cannot be saved. Your earlier saves are not affected.');
+    throw new PlainError(tr('Something went wrong in this game, so it cannot be saved. Your earlier saves are not affected.', 'Un problème est survenu dans cette partie, elle ne peut donc pas être enregistrée. Vos sauvegardes précédentes ne sont pas touchées.'));
   }
 
   private async leave(): Promise<void> {
@@ -310,7 +324,7 @@ export class Session {
       const result = this.format.read(value);
       saves.push({
         id, kind: id === AUTOSAVE_ID ? 'auto' : 'named',
-        name: typeof name === 'string' && name.trim() ? name.slice(0, MAX_NAME_LENGTH) : 'Saved game',
+        name: id === AUTOSAVE_ID ? tr('Autosave', 'Sauvegarde automatique') : typeof name === 'string' && name.trim() ? name.slice(0, MAX_NAME_LENGTH) : savedGame(),
         savedAt: typeof savedAt === 'number' && Number.isFinite(savedAt) ? savedAt : 0,
         hour: typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 ? hour : 0,
         // A save from another version is whole. Opening it explains why it cannot be used.
@@ -322,7 +336,7 @@ export class Session {
 
   private async save(name: string): Promise<SaveResult> {
     try {
-      const record = this.record(this.current(), name.trim().slice(0, MAX_NAME_LENGTH) || 'Saved game');
+      const record = this.record(this.current(), name.trim().slice(0, MAX_NAME_LENGTH) || savedGame());
       await this.options.store.put(`save-${record.savedAt.toString(36)}-${this.options.random32().toString(36)}`, record);
       return { ok: true };
     } catch (error) { return this.failure(error); }
@@ -333,12 +347,12 @@ export class Session {
     const { turn } = this;
     try {
       const value = await this.options.store.get(id);
-      if (turn !== this.turn) return { ok: false, message: 'This game was not opened, because you chose something else.' };
-      if (value === undefined) return { ok: false, message: 'This saved game no longer exists.' };
+      if (turn !== this.turn) return { ok: false, message: tr('This game was not opened, because you chose something else.', "Cette partie n'a pas été ouverte, car vous avez choisi autre chose.") };
+      if (value === undefined) return { ok: false, message: tr('This saved game no longer exists.', "Cette partie n'existe plus.") };
       const result = this.tryOut(this.format.read(value));
       if (!result.ok) {
         this.options.report?.(result.detail);
-        return { ok: false, message: result.reason === 'foreign' ? DAMAGED : result.message };
+        return { ok: false, message: result.reason === 'foreign' ? damagedText() : result.message };
       }
       // The running game's own progress takes the autosave slot, so opening another game by mistake loses nothing.
       const slotTaken = this.needsAutosave(this.game);
@@ -351,8 +365,8 @@ export class Session {
   private exportGame(): { fileName: string; text: string } {
     const game = this.current();
     const { year, month, day } = dateOf(game.state.hour);
-    const record = this.record(game, `Year ${year}, ${day} ${MONTHS[month - 1][0].toUpperCase()}${MONTHS[month - 1].slice(1)}`);
-    return { fileName: `power-balance-year-${year}-${MONTHS[month - 1]}-${day}.json`, text: JSON.stringify(record) };
+    const record = this.record(game, `${tr('Year', 'An')} ${year}, ${dayOfMonth(day)} ${MONTHS[month - 1]}`);
+    return { fileName: `power-balance-${tr('year', 'an')}-${year}-${plainLetters(MONTHS[month - 1])}-${day}.json`, text: JSON.stringify(record) };
   }
 
   /** Other saves stay as they are. The running game is only replaced once the file has passed every check. */
@@ -360,7 +374,7 @@ export class Session {
     const result = this.tryOut(this.format.readText(text));
     if (!result.ok) {
       this.options.report?.(result.detail);
-      return { ok: false, message: result.reason === 'damaged' ? 'This file is damaged and cannot be opened. Your saved games are not affected.' : result.message };
+      return { ok: false, message: result.reason === 'damaged' ? tr('This file is damaged and cannot be opened. Your saved games are not affected.', 'Ce fichier est abîmé et ne peut pas être ouvert. Vos parties enregistrées ne sont pas touchées.') : result.message };
     }
     this.turn += 1;
     this.open(result.record.state, false);
@@ -377,16 +391,16 @@ export class Session {
       engine.snapshotOf(copy, cfg, 0, 'trial');
       engine.advance(copy, cfg, TRIAL_HOURS);
       const after = this.format.read(this.format.create(copy, record.name, record.savedAt));
-      return after.ok ? result : { ...after, reason: 'damaged', message: DAMAGED };
+      return after.ok ? result : { ...after, reason: 'damaged', message: damagedText() };
     } catch (error) {
-      return { ok: false, reason: 'damaged', message: DAMAGED, detail: String(error) };
+      return { ok: false, reason: 'damaged', message: damagedText(), detail: String(error) };
     }
   }
 
   private ask(query: Query): Answers[Query['type']] {
     const { state } = this.current();
     // At high speed a project can open while the question is on its way. That is not a fault.
-    if (query.type === 'project' && !state.projects.some((item) => item.id === query.projectId)) throw new PlainError('This project is finished or no longer exists.');
+    if (query.type === 'project' && !state.projects.some((item) => item.id === query.projectId)) throw new PlainError(tr('This project is finished or no longer exists.', "Ce projet est terminé ou n'existe plus."));
     return this.options.engine.answer(state, this.options.cfg, query);
   }
 

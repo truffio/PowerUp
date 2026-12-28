@@ -207,7 +207,7 @@ test('TO-22.2 the state of a battery is readable', async ({ page }) => {
   }
   expect(Object.keys(saves).sort()).toEqual(['charging', 'idle', 'supplying']);
   // Tips would cover the label of the plot in the bottom left corner.
-  await page.addInitScript(() => localStorage.setItem('powerup.settings', JSON.stringify({ showTips: false })));
+  await page.addInitScript(() => localStorage.setItem('powerup.settings', JSON.stringify({ showTips: false, language: 'en' })));
   for (const [mode, words] of Object.entries(wanted)) {
     await openFile(page, saves[mode]);
     await expect(place(page, 'old-quarry')).toContainText(/Battery \d+% full/);
