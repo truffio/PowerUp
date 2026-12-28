@@ -1,0 +1,126 @@
+{
+  "status": "illustrative triangular game distributions, not observed statistics",
+  "fields": [
+    "min",
+    "mode",
+    "max"
+  ],
+  "groups": [
+    {
+      "technology": [
+        "solar",
+        "battery"
+      ],
+      "college": [
+        0,
+        0,
+        0.25
+      ],
+      "university": [
+        0,
+        0.05,
+        0.5
+      ],
+      "extraCapexRange": [
+        0,
+        0.15
+      ]
+    },
+    {
+      "technology": [
+        "onshore_wind"
+      ],
+      "college": [
+        0,
+        0.05,
+        0.3
+      ],
+      "university": [
+        0,
+        0.1,
+        0.6
+      ],
+      "extraCapexRange": [
+        0,
+        0.25
+      ]
+    },
+    {
+      "technology": [
+        "gas_cc",
+        "gas_peaker"
+      ],
+      "college": [
+        0,
+        0.05,
+        0.35
+      ],
+      "university": [
+        0,
+        0.1,
+        0.75
+      ],
+      "extraCapexRange": [
+        0,
+        0.3
+      ]
+    },
+    {
+      "technology": [
+        "offshore_wind"
+      ],
+      "college": [
+        0,
+        0.1,
+        0.5
+      ],
+      "university": [
+        0,
+        0.15,
+        1
+      ],
+      "extraCapexRange": [
+        0,
+        0.45
+      ]
+    },
+    {
+      "technology": [
+        "hydro"
+      ],
+      "college": [
+        0,
+        0.1,
+        0.6
+      ],
+      "university": [
+        0,
+        0.2,
+        1.25
+      ],
+      "extraCapexRange": [
+        0,
+        0.6
+      ]
+    },
+    {
+      "technology": [
+        "nuclear_smr"
+      ],
+      "college": [
+        0,
+        0.1,
+        0.6
+      ],
+      "university": [
+        0,
+        0.25,
+        1.25
+      ],
+      "extraCapexRange": [
+        0,
+        0.75
+      ]
+    }
+  ]
+}

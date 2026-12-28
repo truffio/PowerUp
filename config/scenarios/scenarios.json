@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "parameterSet": "design-v0.2-seed",
+  "status": "unbalanced conceptual seeds; plots, profiles and site eligibility still required",
+  "qualificationMonths": 12,
+  "baseNetTariffUSDPerMWh": 100,
+  "referenceDifficulty": "college",
+  "scenarios": [
+    {
+      "id": "alpine-river-valley",
+      "name": "Alpine River Valley",
+      "averageDemandMW": 70,
+      "peakDemandMW": 110,
+      "annualDemandGrowth": 0.03,
+      "initialCashUSD": 250000000,
+      "carbonBudgetTonnes": 3000000,
+      "initialAssets": [
+        {
+          "technology": "hydro",
+          "ratedMW": 100
+        },
+        {
+          "technology": "gas_cc",
+          "ratedMW": 100
+        }
+      ],
+      "solarPotentialCF": [
+        0.16,
+        0.2
+      ],
+      "windPotentialCF": [
+        0.25,
+        0.35
+      ],
+      "hydroPotentialCF": [
+        0.4,
+        0.55
+      ],
+      "conceptArt": "assets/concept-art/alpine-river-valley.png"
+    },
+    {
+      "id": "sunbelt-basin",
+      "name": "Sunbelt Basin",
+      "averageDemandMW": 80,
+      "peakDemandMW": 125,
+      "annualDemandGrowth": 0.04,
+      "initialCashUSD": 250000000,
+      "carbonBudgetTonnes": 5000000,
+      "initialAssets": [
+        {
+          "technology": "gas_cc",
+          "ratedMW": 100
+        },
+        {
+          "technology": "solar",
+          "ratedMW": 40
+        }
+      ],
+      "solarPotentialCF": [
+        0.25,
+        0.32
+      ],
+      "windPotentialCF": [
+        0.15,
+        0.25
+      ],
+      "hydroPotentialCF": null,
+      "conceptArt": "assets/concept-art/sunbelt-basin.png"
+    },
+    {
+      "id": "windward-island",
+      "name": "Windward Island",
+      "averageDemandMW": 45,
+      "peakDemandMW": 75,
+      "annualDemandGrowth": 0.03,
+      "initialCashUSD": 200000000,
+      "carbonBudgetTonnes": 3000000,
+      "initialAssets": [
+        {
+          "technology": "gas_cc",
+          "ratedMW": 100
+        },
+        {
+          "technology": "onshore_wind",
+          "ratedMW": 30
+        }
+      ],
+      "solarPotentialCF": [
+        0.15,
+        0.22
+      ],
+      "windPotentialCF": [
+        0.35,
+        0.5
+      ],
+      "hydroPotentialCF": null,
+      "conceptArt": "assets/concept-art/windward-island.png"
+    },
+    {
+      "id": "industrial-heartland",
+      "name": "Industrial Heartland",
+      "averageDemandMW": 250,
+      "peakDemandMW": 350,
+      "annualDemandGrowth": 0.03,
+      "initialCashUSD": 900000000,
+      "carbonBudgetTonnes": 28000000,
+      "initialAssets": [
+        {
+          "technology": "legacy_coal",
+          "ratedMW": 100,
+          "count": 3
+        },
+        {
+          "technology": "gas_cc",
+          "ratedMW": 100
+        }
+      ],
+      "solarPotentialCF": [
+        0.17,
+        0.25
+      ],
+      "windPotentialCF": [
+        0.25,
+        0.38
+      ],
+      "hydroPotentialCF": null,
+      "conceptArt": "assets/concept-art/industrial-heartland.png"
+    },
+    {
+      "id": "greenbelt",
+      "name": "The Greenbelt",
+      "averageDemandMW": 100,
+      "peakDemandMW": 155,
+      "annualDemandGrowth": 0.05,
+      "initialCashUSD": 350000000,
+      "carbonBudgetTonnes": 6000000,
+      "initialAssets": [
+        {
+          "technology": "gas_cc",
+          "ratedMW": 100
+        },
+        {
+          "technology": "onshore_wind",
+          "ratedMW": 30
+        },
+        {
+          "technology": "hydro",
+          "ratedMW": 40
+        }
+      ],
+      "solarPotentialCF": [
+        0.2,
+        0.25
+      ],
+      "windPotentialCF": [
+        0.25,
+        0.35
+      ],
+      "hydroPotentialCF": [
+        0.25,
+        0.4
+      ],
+      "conceptArt": "assets/concept-art/greenbelt.png"
+    }
+  ]
+}
