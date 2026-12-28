@@ -1,7 +1,7 @@
-/* The tutorial card and tips sit bottom left, clear of the top bar, the bottom buttons and side screens. */
+/* The tutorial card and tips sit bottom left, clear of the top bar, the zoom and screen buttons, and side screens. */
 .learn-card {
-  position: absolute; z-index: 30; left: 1rem; bottom: var(--learn-foot, 5.75rem); width: min(23rem, calc(100% - 2rem));
-  max-height: calc(100% - var(--bar, 4.75rem) - var(--learn-foot, 5.75rem) - 0.5rem); overflow-y: auto;
+  position: absolute; z-index: 30; left: 1rem; bottom: var(--learn-foot, 7.25rem); width: min(23rem, calc(100% - 2rem));
+  max-height: calc(100% - var(--bar, 4.75rem) - var(--learn-foot, 7.25rem) - 0.5rem); overflow-y: auto;
   display: grid; gap: 0.5rem; padding: 0.85rem 1rem; background: var(--snow); border: 3px solid var(--pine); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .learn-card p + p, .learn-card h3 + p { margin-top: 0.35rem; }
@@ -21,6 +21,8 @@
   .app:has(.app-panel.side) .learn-card { top: calc(var(--bar, 4.75rem) + 0.5rem); bottom: auto; width: calc(100% - 2rem); max-height: calc(38% - var(--bar, 4.75rem) - 1rem); }
 }
 /* A wide screen leaves room below it for the tutorial. */
+/* Tips are short and never scroll. */
+.learn-tip .learn-actions { position: static; margin: 0; padding: 0; }
 .app:has(.learn-card) .app-panel.wide { max-height: calc(100% - var(--bar, 4.75rem) - 17.5rem); }
 .app:has(.app-panel.wide) .learn-card { bottom: 0.5rem; max-height: 15rem; width: calc(100% - 2rem); max-width: 66rem; left: 50%; translate: -50% 0; }
 

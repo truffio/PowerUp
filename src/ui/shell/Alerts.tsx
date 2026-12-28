@@ -80,11 +80,18 @@ export function Alerts({ snapshot }: { snapshot: Snapshot }) {
   const [all, setAll] = useState(false);
   const sorted = [...snapshot.alerts].sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || b.sinceHour - a.sinceHour);
   const hidden = sorted.length - VISIBLE;
+  const go = useUi((ui) => ui.go);
   return (
     <>
       <Announcer alerts={snapshot.alerts} />
-      {sorted.length > 0 && (
+      {(sorted.length > 0 || snapshot.problem !== null) && (
         <section className="shell-alerts" aria-label="Alerts">
+          {snapshot.problem !== null && (
+            <div className="shell-alert danger" role="alert">
+              <p><Icon name="short" /> {snapshot.problem}</p>
+              <div className="shell-alert-actions"><button type="button" className="button" onClick={() => go({ panel: 'menu' })}>Open the menu</button></div>
+            </div>
+          )}
           <ul>
             {(all ? sorted : sorted.slice(0, VISIBLE)).map((alert) => <AlertCard key={alert.id} alert={alert} snapshot={snapshot} />)}
           </ul>

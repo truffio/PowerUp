@@ -57,7 +57,7 @@ const MAIN: Snapshot = {
   stations: [DAM, COAL, WIND], projects: [], plots: plots([DAM, COAL, WIND], []),
   cashUSD: 38_000_000, nextFunding: { hour: 2 * YEAR, amountUSD: 18_000_000, fullAmountUSD: 18_000_000 },
   carbon: { budgetTonnes: 2_100_000, leftTonnes: 1_800_000, tonnesPerHour: 28.8 }, goalsMonths: 0, savingsTarget: null,
-  alerts: [DRY_ALERT], outcome: null,
+  alerts: [DRY_ALERT], problem: null, outcome: null,
 };
 
 const busyStations = [DAM, COAL, WIND, BATTERY];

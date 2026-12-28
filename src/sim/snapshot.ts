@@ -69,6 +69,7 @@ export function snapshotOf(state: GameState, cfg: GameConfig, speed: Speed, game
     goalsMonths: state.goals.monthsInARow,
     savingsTarget: target ? { plotId: target.plotId, technologyId: target.technologyId, units: target.units, reached: target.reached, priceUSD: savingsPrice(state, cfg), name: `${cfg.technologies[target.technologyId].label} at ${cfg.plots.find((plot) => plot.id === target.plotId)?.name ?? target.plotId}` } : null,
     alerts: state.alerts.active,
+    problem: null,
     outcome: state.outcome,
   };
 }

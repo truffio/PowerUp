@@ -56,5 +56,7 @@ export interface Snapshot {
   goalsMonths: number;
   savingsTarget: (SavingsTarget & { name: string; priceUSD: number; reached: boolean }) | null;
   alerts: Alert[];
+  /** Something outside the game rules went wrong (saving failed, or the game stopped), in words for the player. */
+  problem: string | null;
   outcome: Outcome | null;
 }

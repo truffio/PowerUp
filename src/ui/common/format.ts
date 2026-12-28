@@ -13,6 +13,11 @@ export function money(usd: number): string {
   if (size >= 950_000) return `${sign}$${number(size / 1e6, 1)}M`;
   return `${sign}$${number(size >= 1000 ? Math.round(size / 1000) * 1000 : size)}`;
 }
+/** One decimal, for amounts the player may want to add up: `$29.7M`. */
+export function exactMoney(usd: number): string {
+  const size = Math.abs(usd);
+  return size < 950_000 ? money(usd) : `${usd < 0 ? MINUS : ''}$${size >= 999.95e6 ? number(size / 1e6) : (size / 1e6).toFixed(1)}M`;
+}
 /** `+$14M` or `−$3.4M`. */
 export function signedMoney(usd: number): string { return usd > 0 ? `+${money(usd)}` : money(usd); }
 export function mw(value: number): string { return `${number(Math.round(value))} MW`; }

@@ -8,7 +8,7 @@ const NONE: Omit<Insets, 'top'> = { left: 0, right: 0, bottom: 0 };
 
 const isBesideMap = (open: Destination | null): boolean => open !== null && (open.panel === 'build' || open.panel === 'station' || open.panel === 'project');
 
-/** How much of the map an open side panel covers. Uses the panel's real size, or its planned size until it is there. */
+/** How much of the map an open side panel and the screen buttons cover. Uses the panel's real size, or its planned size until it is there. */
 export function usePanelInsets(root: RefObject<HTMLElement | null>, open: Destination | null): Omit<Insets, 'top'> {
   const [insets, setInsets] = useState(NONE);
   const beside = isBesideMap(open);
@@ -22,7 +22,7 @@ export function usePanelInsets(root: RefObject<HTMLElement | null>, open: Destin
       const sheet = typeof matchMedia === 'function' && matchMedia(SHEET).matches;
       const box = panel?.getBoundingClientRect();
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const next = sheet ? { ...NONE, bottom: Math.max(0, Math.round(box?.height ?? area.height * 0.62)) } : { ...NONE, right: Math.round(box?.width ?? Math.min(area.width, 30 * rem)) };
+      const next = sheet ? { ...NONE, bottom: Math.max(0, Math.round(box?.height ?? area.height * 0.62)) } : { ...NONE, bottom: 5 * rem, right: Math.round(box?.width ?? Math.min(area.width, 30 * rem)) };
       setInsets((old) => (old.right === next.right && old.bottom === next.bottom ? old : next));
     };
     const resized = new ResizeObserver(measure);

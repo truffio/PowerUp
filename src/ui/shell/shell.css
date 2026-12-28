@@ -105,6 +105,9 @@
   .shell-power { bottom: 8.5rem; }
 }
 
+/* A side panel is about one place on the map: do not hide that place. */
+.app:has(> .app-panel.side) .shell-power { display: none; }
+
 /* On a wide screen a side panel takes its room, so the frame moves over instead of hiding under it. */
 @media (min-width: 64.0625rem) and (orientation: landscape) {
   .app:has(> .app-panel.side) .shell-body { margin-right: min(30rem, 100%); }

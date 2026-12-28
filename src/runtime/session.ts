@@ -53,6 +53,8 @@ interface Game {
   ownsAutosave: boolean;
   /** The simulation stopped with an error, so the state cannot be trusted. */
   broken: boolean;
+  /** Shown to the player until it is solved. */
+  problem: string | null;
 }
 
 /** Owns the running game. Lives in the background thread, but knows nothing about threads, so tests can drive it. */
@@ -111,6 +113,7 @@ export class Session {
     } catch (error) {
       this.options.report?.(error);
       game.broken = true;
+      game.problem = 'Something went wrong, so this game has stopped. Open the menu and load your last save.';
       game.speed = 0;
       this.publish();
       return;
@@ -137,7 +140,8 @@ export class Session {
     const { cfg, engine, now, publish } = this.options;
     this.lastPublished = now();
     this.publishDue = false;
-    publish(this.game && engine.snapshotOf(this.game.state, cfg, this.game.speed, this.game.id));
+    const { game } = this;
+    publish(game && { ...engine.snapshotOf(game.state, cfg, game.speed, game.id), problem: game.problem });
   }
 
   private newGame(seed = this.options.random32()): void {
@@ -150,7 +154,7 @@ export class Session {
 
   private open(state: GameState, ownsAutosave: boolean): void {
     const id = `g${this.options.random32().toString(36)}-${this.turn}`;
-    this.game = { id, state, speed: 0, carry: 0, changed: false, autosaveDue: false, ownsAutosave, broken: false };
+    this.game = { id, state, speed: 0, carry: 0, changed: false, autosaveDue: false, ownsAutosave, broken: false, problem: null };
     this.resumeSpeed = 0;
     this.publish();
   }
@@ -227,11 +231,19 @@ export class Session {
       const record = this.record(game, 'Autosave');
       game.ownsAutosave = true;
       await this.options.store.put(AUTOSAVE_ID, record);
+      this.setProblem(game, null);
     } catch (error) {
       game.changed = true;
       game.ownsAutosave = ownsAutosave;
+      this.setProblem(game, 'Your game could not be saved automatically. Open the menu and save it to a file.');
       this.options.report?.(error);
     }
+  }
+
+  private setProblem(game: Game, problem: string | null): void {
+    if (game.problem === problem || game.broken) return;
+    game.problem = problem;
+    if (this.game === game) this.publish();
   }
 
   private needsAutosave(game: Game | null): game is Game {

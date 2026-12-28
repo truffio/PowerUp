@@ -2,7 +2,7 @@
 import type { BuildableId, SiteRating } from '../../contract/config';
 import type { BuildQuote } from '../../contract/queries';
 import type { PlotView } from '../../contract/snapshot';
-import { money, mw, mwh, SOURCE_NAMES } from '../common';
+import { exactMoney, money, mw, mwh, SOURCE_NAMES } from '../common';
 
 const TERRAIN: Record<string, string> = {
   ridge: 'Ridge', gorge: 'River gorge', open: 'Open land', rock: 'Rocky ground', floodplain: 'Flood plain', town: 'Edge of town', steep: 'Steep forest',
@@ -34,8 +34,8 @@ export const typeName = (id: BuildableId): string => SOURCE_NAMES[id];
 
 export function priceLine(quote: BuildQuote): string {
   return quote.subsidyUSD > 0
-    ? `Price ${money(quote.fullPriceUSD)}, government pays ${money(quote.subsidyUSD)}, you pay ${money(quote.priceUSD)}`
-    : `You pay ${money(quote.priceUSD)}`;
+    ? `Price ${exactMoney(quote.fullPriceUSD)}, government pays ${exactMoney(quote.subsidyUSD)}, you pay ${exactMoney(quote.priceUSD)}`
+    : `You pay ${exactMoney(quote.priceUSD)}`;
 }
 
 export function runningLine(quote: BuildQuote): string {

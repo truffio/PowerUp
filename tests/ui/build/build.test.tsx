@@ -46,7 +46,7 @@ describe('comparing what a plot allows', () => {
     show(<BuildPanel plotId="south-meadow" />);
     await ready('Build solar for $19M');
     const text = screenText();
-    expect(text).toContain('Price $30M, government pays $10M, you pay $19M');
+    expect(text).toContain('Price $29.7M, government pays $10.4M, you pay $19.3M');
     expect(text).toContain('Running cost about $472,000 a year.');
     expect(text).toContain('Makes about 35,000 MWh a year (estimate). Nothing at night.');
     expect(text).toContain('Cash after building: $19M');
