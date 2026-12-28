@@ -1,0 +1,35 @@
+import { useState } from 'react';
+import type { TechnologyId } from '../../contract/config';
+import type { Snapshot } from '../../contract/snapshot';
+import { mw, SOURCE_NAMES, useGuide } from '../common';
+
+const smallScreen = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 60rem), (max-height: 36rem)').matches;
+
+export function PowerSources({ snapshot }: { snapshot: Snapshot }) {
+  const guide = useGuide();
+  const [shown, setShown] = useState(() => !smallScreen());
+  const totals = new Map<TechnologyId, number>();
+  for (const { technologyId, outputMW } of snapshot.sources) totals.set(technologyId, (totals.get(technologyId) ?? 0) + outputMW);
+  // A full bar is everything the valley needs right now.
+  const full = Math.max(snapshot.balance.demandMW, snapshot.balance.suppliedMW, 1);
+  return (
+    <section className="shell-power" aria-label="Where power comes from" {...guide('sources')}>
+      <h2>
+        <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
+          Where power comes from <span aria-hidden="true">{shown ? '▾' : '▸'}</span>
+        </button>
+      </h2>
+      {shown && (totals.size === 0 ? <p>Nothing is producing power.</p> : (
+        <ul>
+          {[...totals].map(([id, output]) => (
+            <li key={id}>
+              <span>{id === 'battery' ? 'Battery' : SOURCE_NAMES[id]}</span>
+              <span className="shell-meter" aria-hidden="true"><span style={{ width: `${Math.min(100, (output / full) * 100)}%`, background: `var(--${id})` }} /></span>
+              <span className="shell-strong">{mw(output)}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </section>
+  );
+}

@@ -1,0 +1,53 @@
+/* The first screen: the valley at dusk-green, with the lamp on. */
+.start { position: fixed; inset: 0; overflow-y: auto; container-type: inline-size; background: var(--pine); color: var(--snow); padding: 1.25rem 1.25rem 2rem; }
+.start-title { display: grid; justify-items: center; gap: 0.1rem; text-align: center; margin-bottom: 1.25rem; }
+.start-title h1 { margin: 0; font-size: clamp(2.5rem, 6cqi, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.025em; }
+.start-title p { margin: 0; font-size: 1.15rem; }
+.start-line { width: min(20rem, 80%); height: auto; color: var(--line); }
+.start-lamp { fill: var(--lamp); }
+.start-glow { fill: var(--lamp); opacity: 0.28; }
+
+.start-columns { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; max-width: 76rem; margin: 0 auto; }
+.start-valley { background: var(--snow); color: var(--pine); border-radius: 1.25rem; overflow: hidden; }
+.start-valley img { display: block; width: 100%; height: auto; }
+.start-story { padding: 1rem 1.25rem 1.25rem; display: grid; gap: 0.5rem; }
+.start-story h2 { font-size: 1.7rem; }
+.start-story p { max-width: 70ch; }
+.start-facts { margin: 0.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.75rem 1.5rem; }
+.start-facts div { border-top: 3px solid var(--lamp); padding-top: 0.3rem; }
+.start-facts dt { color: var(--moss); font-size: 0.9rem; }
+.start-facts dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
+
+.start-choose { display: grid; gap: 0.75rem; align-content: start; }
+.start-levels { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 0.5rem; }
+.start-levels legend { padding: 0; margin-bottom: 0.5rem; font-size: 1.3rem; font-weight: 700; }
+.start-level { display: flex; align-items: center; gap: 0.75rem; min-height: var(--tap); padding: 0.55rem 0.9rem; border: 1.5px dashed var(--moss); border-radius: var(--radius); color: #b9c9c6; }
+.start-level > span { display: grid; line-height: 1.25; }
+.start-level input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--lake); }
+.start-level:has(input:checked) { border: 2px solid var(--lamp); background: var(--snow); color: var(--pine); cursor: pointer; }
+
+.start-actions { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.start-actions .button { color: var(--pine); min-height: 3.25rem; }
+.start-actions .button.primary { background: var(--lamp); border-color: var(--lamp); color: var(--pine); font-size: 1.15rem; }
+.start-actions .button.primary:hover:not(:disabled) { background: #ffd873; }
+.start-actions .button.start-continue { border: 3px solid var(--lake); }
+.start :focus-visible { outline-color: var(--lamp); }
+.start-saved { display: grid; gap: 0.75rem; padding: 0.75rem; border-radius: var(--radius); background: var(--mist); color: var(--pine); }
+.start-saved :focus-visible { outline-color: var(--lake); }
+
+@container (max-width: 58rem) {
+  .start-columns { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+  .start-levels, .start-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .start-levels legend { grid-column: 1 / -1; }
+}
+@container (max-width: 34rem) {
+  .start-levels, .start-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The one moment of movement: the lamp comes on. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movement='less']) .start-lamp { animation: start-lamp-on 900ms 300ms both; }
+  html:not([data-movement='less']) .start-glow { animation: start-glow-on 900ms 300ms both; }
+}
+@keyframes start-lamp-on { from { fill: var(--moss); } }
+@keyframes start-glow-on { from { opacity: 0; } }
