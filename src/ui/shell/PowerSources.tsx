@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import type { TechnologyId } from '../../contract/config';
 import type { Snapshot } from '../../contract/snapshot';
+import { useUi } from '../../contract/uiState';
 import { mw, SOURCE_NAMES, useGuide } from '../common';
 
-const smallScreen = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 60rem), (max-height: 36rem)').matches;
+const smallScreen = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 82rem), (max-height: 36rem)').matches;
 
 export function PowerSources({ snapshot }: { snapshot: Snapshot }) {
   const guide = useGuide();
-  const [shown, setShown] = useState(() => !smallScreen());
+  const biggerText = useUi((ui) => ui.settings.biggerText);
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  // Open from the start only where it leaves the places on the map free.
+  const [small] = useState(smallScreen);
+  const shown = chosen ?? !(small || biggerText);
   const totals = new Map<TechnologyId, number>();
   for (const { technologyId, outputMW } of snapshot.sources) totals.set(technologyId, (totals.get(technologyId) ?? 0) + outputMW);
   // A full bar is everything the valley needs right now.
@@ -15,7 +20,7 @@ export function PowerSources({ snapshot }: { snapshot: Snapshot }) {
   return (
     <section className="shell-power" aria-label="Where power comes from" {...guide('sources')}>
       <h2>
-        <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
+        <button type="button" aria-expanded={shown} onClick={() => setChosen(!shown)}>
           Where power comes from <span aria-hidden="true">{shown ? '▾' : '▸'}</span>
         </button>
       </h2>

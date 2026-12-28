@@ -10,11 +10,13 @@ interface PanelProps {
   onClose?: () => void;
   /** An extra class name, so a screen can adjust its own frame. */
   className?: string;
+  /** For a screen with nothing to press inside: lets the keyboard scroll it. */
+  textOnly?: boolean;
   children: ReactNode;
 }
 
 /** Frame shared by every screen that opens over the map. Positioned by `.app-panel` in App.css. */
-export function Panel({ title, subtitle, layout = 'side', footer, onClose, className, children }: PanelProps) {
+export function Panel({ title, subtitle, layout = 'side', footer, onClose, className, textOnly = false, children }: PanelProps) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const go = useUi((ui) => ui.go);
@@ -29,7 +31,7 @@ export function Panel({ title, subtitle, layout = 'side', footer, onClose, class
         </div>
         <button type="button" className="button" aria-label={`Close ${title}`} onClick={onClose ?? (() => go(null))}>✕</button>
       </header>
-      <div className="panel-body">{children}</div>
+      <div className="panel-body" {...(textOnly ? { tabIndex: 0, role: 'group', 'aria-labelledby': headingId } : {})}>{children}</div>
       {footer !== undefined && <footer className="panel-foot">{footer}</footer>}
     </section>
   );

@@ -142,7 +142,10 @@ test('TO-28.1 a shortage is seen on the map and recorded', async ({ page }) => {
   await expect(town).toContainText(/Town: \d+ MW used/);
   await closeStationForGood(page, 'dam', 'Dam');
   await closeStationForGood(page, 'coal-plant', 'Coal plant');
-  await runUntil(page, 1, () => expect(town).toContainText('short'));
+  // Shown at once, while still paused. The history needs a few hours of play.
+  await expect(town).toContainText(/Town: \d+ MW short/);
+  const start = await skyLine(page).innerText();
+  await runUntil(page, 1, () => expect(skyLine(page)).not.toHaveText(start));
   await expect(town).toContainText(/Town: \d+ MW short/);
   await expect(town).toContainText('All buildings are dark');
   await expect(town).toContainText('⚠');

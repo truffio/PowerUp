@@ -56,7 +56,7 @@ function AlertCard({ alert, snapshot }: { alert: Alert; snapshot: Snapshot }) {
         )}
       </div>
       {shortage && nextFunding.amountUSD < nextFunding.fullAmountUSD && (
-        <p className="shell-small">Next funding is reduced: about {exactMoney(nextFunding.amountUSD)} instead of {exactMoney(nextFunding.fullAmountUSD)}.</p>
+        <p className="shell-small">Next funding is reduced by about {exactMoney(nextFunding.fullAmountUSD - nextFunding.amountUSD)}, to {exactMoney(nextFunding.amountUSD)}.</p>
       )}
     </li>
   );

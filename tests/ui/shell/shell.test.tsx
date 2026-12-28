@@ -104,6 +104,7 @@ describe('top bar', () => {
 
 describe('where power comes from', () => {
   it('lists each source with its output, batteries included, and can be folded away', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const user = userEvent.setup();
     const { client } = show();
     change(client, { sources: [...EXAMPLES.main.sources, { technologyId: 'battery', outputMW: 9 }] });
@@ -112,6 +113,16 @@ describe('where power comes from', () => {
     await user.click(within(box).getByRole('button'));
     expect(within(box).queryByRole('listitem')).toBeNull();
     expect(within(box).getByRole('button').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each([['on a tablet', true, false], ['with bigger text', false, true]])('starts folded %s, so that it hides no place on the map', async (_name, small, biggerText) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: small }));
+    useUi.setState((ui) => ({ settings: { ...ui.settings, biggerText } }));
+    show();
+    const box = screen.getByRole('region', { name: 'Where power comes from' });
+    expect(within(box).queryByRole('listitem')).toBeNull();
+    await userEvent.setup().click(within(box).getByRole('button'));
+    expect(within(box).getAllByRole('listitem').length).toBeGreaterThan(0);
   });
 });
 

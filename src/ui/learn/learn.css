@@ -31,5 +31,5 @@
 .learn-figures li { border-top: 1px solid var(--line); padding-top: 0.5rem; }
 .learn-label { font-size: 0.9rem; font-weight: 700; }
 .learn-reference { font-weight: 400; color: var(--lake-dark); }
-.learn-links a { color: var(--lake-dark); overflow-wrap: anywhere; }
+.learn-links a { display: inline-flex; align-items: center; min-width: var(--tap); min-height: var(--tap); color: var(--lake-dark); overflow-wrap: anywhere; }
 .learn-links li { padding-block: 0.35rem; }

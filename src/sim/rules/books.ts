@@ -4,7 +4,7 @@ import type { Asset, GameState, HourResult, LedgerKey, LedgerMonth } from '../..
 import { HOURS_PER_DAY, HOURS_PER_YEAR, monthStart, quarterStart } from '../calendar';
 import { referenceDemandMWh } from '../physical/demand';
 import { announce } from './alerts';
-import { longDate, money, percent } from './words';
+import { longDate, moneyPair, percent } from './words';
 
 /** Money moves in steps of 1/256 dollar: small enough not to matter, and computers add such steps without any rounding error. */
 const STEPS_PER_USD = 256;
@@ -81,9 +81,10 @@ export function payFundingIfDue(state: GameState, cfg: GameConfig): void {
   state.money.lastFunding = { hour: state.hour, amountUSD, fullAmountUSD, reliabilityFactor: factor };
   state.reliability.quarter = { demandMWh: 0, servedMWh: 0 };
   if (amountUSD < fullAmountUSD) {
+    const [received, full] = moneyPair(amountUSD, fullAmountUSD);
     announce(state, {
       kind: 'funding-reduced', severity: 'warning', title: 'Government funding was reduced',
-      text: `You received ${money(amountUSD)} instead of ${money(fullAmountUSD)}. ${reductionReason(cfg, factor, 'last quarter')}`,
+      text: `You received ${received} instead of ${full}. ${reductionReason(cfg, factor, 'last quarter')}`,
       suggestion: 'Avoid shortages this quarter to get the full amount next time', destination: { panel: 'money' },
     });
   }

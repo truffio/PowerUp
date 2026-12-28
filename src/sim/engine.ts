@@ -50,6 +50,19 @@ function showFirstHour(state: GameState, cfg: GameConfig): void {
   copy.assets.forEach((asset, index) => { state.assets[index].outputMW = asset.outputMW; });
 }
 
+/**
+ * After a command that changes what a station may give, works out the present hour again on a copy, with the
+ * same demand. The figures on screen are then right while the game is paused. Water, stored energy, money and
+ * history do not change, and the next hour replaces these figures.
+ */
+function showCommandAtOnce(state: GameState, cfg: GameConfig): void {
+  const { hour, demandMW } = state.last;
+  const { assets, reservoirs } = structuredClone({ assets: state.assets, reservoirs: state.reservoirs });
+  const copy: GameState = { ...state, hour, assets, reservoirs };
+  state.last = dispatchHour(copy, cfg, demandMW);
+  assets.forEach(({ outputMW, chargingMW }, index) => { Object.assign(state.assets[index], { outputMW, chargingMW }); });
+}
+
 /** Simulates up to `hours` hours and stops early when the game ends. Returns the hours simulated. */
 export function advance(state: GameState, cfg: GameConfig, hours: number): number {
   let done = 0;
@@ -63,7 +76,9 @@ export function advance(state: GameState, cfg: GameConfig, hours: number): numbe
 export function runCommand(state: GameState, cfg: GameConfig, command: Command): CommandResult {
   if (state.outcome) return { ok: false, code: 'game_over', message: 'This game has ended.' };
   const result = applyCommand(state, cfg, command);
-  if (result.ok) state.commandLog.push({ hour: state.hour, command });
+  if (!result.ok) return result;
+  if (command.type === 'mothball' || command.type === 'setLimit' || (command.type === 'retire' && command.atHour === null)) showCommandAtOnce(state, cfg);
+  state.commandLog.push({ hour: state.hour, command });
   return result;
 }
 

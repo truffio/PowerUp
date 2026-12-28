@@ -21,6 +21,24 @@ const PLAN: [number, Command][] = [
 ];
 const HOURS = 5 * YEAR;
 
+describe('a command while the game is paused', () => {
+  it('is seen at once in the figures, and changes nothing that is counted', () => {
+    const state = createGame(cfg, 1);
+    advance(state, cfg, 100);
+    expect(state.last.byAsset['coal-plant']).toBeGreaterThan(0);
+    const counted = () => JSON.stringify([state.hour, state.reservoirs, state.money, state.carbon, state.reliability, state.history, state.rng, state.weather]);
+    const before = counted();
+    const { demandMW, hour } = state.last;
+    expect(runCommand(state, cfg, { type: 'mothball', assetId: 'coal-plant' })).toEqual({ ok: true });
+    expect(state.last).toMatchObject({ hour, demandMW, servedMW: demandMW, shortMW: 0, co2Tonnes: 0 });
+    expect(state.last.bySource.hydro).toBeCloseTo(demandMW);
+    expect(runCommand(state, cfg, { type: 'mothball', assetId: 'dam' })).toEqual({ ok: true });
+    expect(state.last).toMatchObject({ servedMW: 0, shortMW: demandMW });
+    for (const asset of state.assets) expect(asset.outputMW).toBe(0);
+    expect(counted()).toBe(before);
+  });
+});
+
 function play(batches: () => number, onStep?: (state: GameState) => void, resume = false): GameState {
   let state = createGame(cfg, 7);
   let next = 0;

@@ -9,7 +9,7 @@ export function GoalsPanel() {
   const needed = answer?.monthsNeeded ?? 12;
   const done = Math.max(0, Math.min(needed, answer?.monthsInARow ?? 0));
   return (
-    <Panel title="Goals" layout="wide" subtitle={`Meet every goal for ${needed} months in a row to win.`}>
+    <Panel title="Goals" layout="wide" textOnly subtitle={`Meet every goal for ${needed} months in a row to win.`}>
       <div className="goals-root">
         {error && <p className="note warning">The goals cannot be shown right now.</p>}
         {!answer && !error && <p className="muted">Checking…</p>}

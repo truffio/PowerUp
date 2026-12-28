@@ -5,6 +5,7 @@ import type { Snapshot, Speed } from '../contract/snapshot';
 import type { GameState } from '../contract/state';
 import { dateOf, monthStart } from '../sim/calendar';
 import type * as simulation from '../sim/engine';
+import type { Answers, Query } from '../contract/queries';
 import { PlainError, plainMessage, type Request, type Results } from './messages';
 import { createSaveFormat, DAMAGED, type ReadResult, type SaveFormat, type SaveRecord } from './saveFormat';
 import type { SaveStore } from './storage';
@@ -77,7 +78,7 @@ export class Session {
     switch (request.op) {
       case 'newGame': return this.newGame(request.seed);
       case 'send': return this.send(request.command, request.gameId);
-      case 'ask': return this.options.engine.answer(this.current().state, this.options.cfg, request.query);
+      case 'ask': return this.ask(request.query);
       case 'setSpeed': return this.setSpeed(request.speed);
       case 'setVisible': return this.setVisible(request.visible);
       case 'leave': return this.leave();
@@ -350,6 +351,13 @@ export class Session {
     } catch (error) {
       return { ok: false, reason: 'damaged', message: DAMAGED, detail: String(error) };
     }
+  }
+
+  private ask(query: Query): Answers[Query['type']] {
+    const { state } = this.current();
+    // At high speed a project can open while the question is on its way. That is not a fault.
+    if (query.type === 'project' && !state.projects.some((item) => item.id === query.projectId)) throw new PlainError('This project is finished or no longer exists.');
+    return this.options.engine.answer(state, this.options.cfg, query);
   }
 
   private failure(error: unknown): SaveResult {

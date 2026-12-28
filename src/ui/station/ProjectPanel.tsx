@@ -30,7 +30,7 @@ export function ProjectPanel({ projectId }: { projectId: string }) {
   const [confirming, setConfirming] = useState(false);
   const [refunded, setRefunded] = useState<number | null>(null);
   const [kept, setKept] = useState<ProjectReport | null>(null);
-  const { answer, error } = useAnswer({ type: 'project', projectId }, 1);
+  const { answer, error } = useAnswer(snapshot?.projects.some((item) => item.id === projectId) ? { type: 'project', projectId } : null, 1);
   // Remembered so that the panel can still say what happened once the project is gone.
   if (answer && answer.id === projectId && answer !== kept) setKept(answer);
 

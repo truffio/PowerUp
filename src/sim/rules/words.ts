@@ -22,6 +22,14 @@ export function money(usd: number): string {
   if (size >= 950_000) return `${sign}$${number(size / 1e6, 1)}M`;
   return `${sign}$${number(size >= 1000 ? Math.round(size / 1000) * 1000 : size)}`;
 }
+/** Two different amounts, with as many decimals as it takes to see the difference: `$14.1M` and `$14.4M`. */
+export function moneyPair(first: number, second: number): [string, string] {
+  for (const digits of [0, 1, 2, 3]) {
+    const pair = [first, second].map((usd) => (Math.abs(usd) >= 950_000 ? `${usd < 0 ? MINUS : ''}$${number(Math.abs(usd) / 1e6, digits)}M` : money(usd)));
+    if (pair[0] !== pair[1]) return [pair[0], pair[1]];
+  }
+  return [`$${number(first)}`, `$${number(second)}`];
+}
 /** Like `money`, but never says less than is really needed. */
 export function moneyNeeded(usd: number): string {
   const step = usd > 9_900_000 ? 1e6 : usd > 900_000 ? 1e5 : usd > 1000 ? 1000 : 1;

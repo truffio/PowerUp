@@ -51,7 +51,8 @@ const groups: Record<string, (page: Page, check: Check) => Promise<void>> = {
     await check('build');
     await close(page);
     // Folded, so that it cannot lie over the label of Town Edge.
-    await page.getByRole('button', { name: 'Where power comes from' }).click();
+    const power = page.getByRole('button', { name: 'Where power comes from' });
+    if (await power.getAttribute('aria-expanded') === 'true') await power.click();
     await place(page, 'town-edge').click();
     await page.locator('.build-option', { hasText: 'Quick gas' }).click();
     await guide(page, 'build-confirm').click();
