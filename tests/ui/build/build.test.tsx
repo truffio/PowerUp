@@ -59,7 +59,7 @@ describe('comparing what a plot allows', () => {
     await choose('gas_cc');
     await waitFor(() => expect(screenText()).toMatch(/a year, plus about \$\d+ for each MWh it makes/));
     await choose('battery');
-    await waitFor(() => expect(screenText()).toContain('It stores electricity but does not make any, and loses some on the way.'));
+    await waitFor(() => expect(screenText()).toContain('It stores electricity but does not make any, and loses some on the way. Your dam already covers most evenings, so a battery helps most when you have more sun or wind than you can use.'));
     await choose('hydro');
     await waitFor(() => expect(screenText()).toContain('There is no river here, so a dam makes nothing.'));
   });

@@ -2,7 +2,7 @@
 import { axeProblems, cutOff, type Check } from './helpers/a11y';
 import { nearlyWon, newState } from './helpers/saves';
 import {
-  closePanel, closeStationForGood, dismissAlerts, expect, guide, openFile, panel, place, startSeedOne, test, waitForGame,
+  closePanel, closeStationForGood, dismissAlerts, expect, goingOn, guide, openFile, panel, place, startSeedOne, test, waitForGame,
 } from './helpers/support';
 import type { Page } from '@playwright/test';
 
@@ -152,7 +152,7 @@ const groups: Record<string, (page: Page, check: Check) => Promise<void>> = {
     await closeStationForGood(page, 'dam', 'Dam');
     await closeStationForGood(page, 'coal-plant', 'Coal plant');
     await guide(page, 'speed-3').click();
-    await expect(page.getByText(/✗ Game over/)).toBeVisible({ timeout: 20_000 });
+    await goingOn(page, 3, () => expect(page.getByText(/✗ Game over/)).toBeVisible({ timeout: 20_000 }));
     await check('results, lost');
   },
 };

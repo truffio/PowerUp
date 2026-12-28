@@ -27,7 +27,7 @@ function actionLabel(destination: Destination, snapshot: Snapshot): string {
   }
 }
 
-function AlertCard({ alert, snapshot }: { alert: Alert; snapshot: Snapshot }) {
+function AlertCard({ alert, snapshot, saysPaused }: { alert: Alert; snapshot: Snapshot; saysPaused: boolean }) {
   const client = useClient();
   const go = useUi((ui) => ui.go);
   const guide = useGuide();
@@ -43,6 +43,7 @@ function AlertCard({ alert, snapshot }: { alert: Alert; snapshot: Snapshot }) {
       </div>
       <p>{alert.text}</p>
       <p className="shell-suggestion">{alert.suggestion}</p>
+      {saysPaused && <p className="shell-small">Time is paused. Choose a speed to go on.</p>}
       <div className="shell-alert-actions">
         {shortage ? (
           <>
@@ -93,7 +94,9 @@ export function Alerts({ snapshot }: { snapshot: Snapshot }) {
             </div>
           )}
           <ul>
-            {(all ? sorted : sorted.slice(0, VISIBLE)).map((alert) => <AlertCard key={alert.id} alert={alert} snapshot={snapshot} />)}
+            {(all ? sorted : sorted.slice(0, VISIBLE)).map((alert, index) => (
+              <AlertCard key={alert.id} alert={alert} snapshot={snapshot} saysPaused={index === 0 && alert.severity === 'danger' && snapshot.speed === 0} />
+            ))}
           </ul>
           {hidden > 0 && (
             <button type="button" className="button shell-more" aria-expanded={all} onClick={() => setAll(!all)}>

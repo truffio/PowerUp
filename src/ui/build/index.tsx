@@ -57,7 +57,7 @@ function Stepper({ units, max, onChange }: { units: number; max: number; onChang
   );
 }
 
-function Details({ quote, units, cashUSD, hour, onUnits }: { quote: BuildQuote; units: number; cashUSD: number; hour: number; onUnits: (units: number) => void }) {
+function Details({ quote, units, cashUSD, hour, dams, onUnits }: { quote: BuildQuote; units: number; cashUSD: number; hour: number; dams: number; onUnits: (units: number) => void }) {
   const site = SITE_WORDS[quote.site];
   const after = cashUSD - quote.priceUSD;
   return (
@@ -66,7 +66,7 @@ function Details({ quote, units, cashUSD, hour, onUnits }: { quote: BuildQuote; 
         <h3>{typeName(quote.technologyId)}, {mw(quote.ratedMW)}</h3>
         <p>{priceLine(quote)}</p>
         <p>{runningLine(quote)}</p>
-        <p>{energyLine(quote)}</p>
+        <p>{energyLine(quote, dams)}</p>
       </div>
       <div>
         {quote.maxUnits > 0 && <Stepper units={units} max={quote.maxUnits} onChange={onUnits} />}
@@ -179,7 +179,7 @@ export function BuildPanel({ plotId }: { plotId: string }) {
           </div>
         )}
         <div ref={details}>
-          {shown && <Details quote={shown} units={units} cashUSD={snapshot.cashUSD} hour={snapshot.hour} onUnits={(next) => { setUnits(next); clearRefusal(); }} />}
+          {shown && <Details dams={snapshot.stations.filter((item) => item.technologyId === 'hydro' && item.status === 'operating').length} quote={shown} units={units} cashUSD={snapshot.cashUSD} hour={snapshot.hour} onUnits={(next) => { setUnits(next); clearRefusal(); }} />}
         </div>
       </div>
       {warning && quote && (

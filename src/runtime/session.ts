@@ -34,11 +34,24 @@ export const AUTOSAVE_GAP_MS = 4000;
 export const MAX_CATCH_UP_MS = 250;
 /** A tick stops simulating after this long, so commands never wait. */
 const TICK_BUDGET_MS = 20;
-const CHUNK_HOURS = 6;
+/** One hour at a time, so that time stops in the very hour in which a danger appears. */
+const CHUNK_HOURS = 1;
 /** A loaded game is first tried out on a copy for a little over a month. */
 const TRIAL_HOURS = 32 * 24;
 const MAX_NAME_LENGTH = 60;
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/**
+ * Is there a danger the player has not been told about before? One that comes back only because the player
+ * dismissed it a while ago is a reminder, and does not stop time again.
+ */
+function hasNewDanger(before: Pick<GameState['alerts'], 'active' | 'silenced'>, now: GameState): boolean {
+  return now.alerts.active.some((alert) => {
+    if (alert.severity !== 'danger' || before.active.some((old) => old.id === alert.id)) return false;
+    const silentUntil = before.silenced[alert.kind];
+    return silentUntil === undefined || silentUntil > now.hour;
+  });
+}
 
 interface Game {
   id: string;
@@ -104,12 +117,15 @@ export class Session {
     game.carry += elapsed * hoursPerMs;
     const month = monthStart(game.state.hour);
     let moved = false;
+    let danger = false;
     try {
       while (game.carry >= 1 && !game.state.outcome) {
+        const before = { active: game.state.alerts.active, silenced: { ...game.state.alerts.silenced } };
         const done = engine.advance(game.state, cfg, Math.min(Math.floor(game.carry), CHUNK_HOURS));
         game.carry -= done;
         moved ||= done > 0;
-        if (done === 0 || now() - started >= TICK_BUDGET_MS) break;
+        danger = hasNewDanger(before, game.state);
+        if (danger || done === 0 || now() - started >= TICK_BUDGET_MS) break;
       }
     } catch (error) {
       this.options.report?.(error);
@@ -128,8 +144,18 @@ export class Session {
       if (monthStart(game.state.hour) !== month) game.autosaveDue = true;
     }
     if (game.state.outcome) { this.finish(game); return; }
+    if (danger) { this.stopForDanger(game); return; }
     if (this.publishDue && started - this.lastPublished >= SNAPSHOT_GAP_MS) this.publish();
     if (game.autosaveDue && started - this.lastAutosave >= AUTOSAVE_GAP_MS) void this.autosave(game);
+  }
+
+  /** Gives the player time to read the warning and act, at any speed. */
+  private stopForDanger(game: Game): void {
+    game.speed = 0;
+    game.carry = 0;
+    this.resumeSpeed = 0;
+    this.publish();
+    void this.autosave(game);
   }
 
   private current(): Game {
@@ -172,7 +198,9 @@ export class Session {
       const result = this.options.engine.runCommand(game.state, this.options.cfg, command.data);
       if (!result.ok) return result;
       game.changed = true;
-      if (game.state.outcome) this.finish(game); else this.publish();
+      if (game.state.outcome) this.finish(game);
+      else if (game.speed !== 0 && hasNewDanger(before.alerts, game.state)) this.stopForDanger(game);
+      else this.publish();
       return result;
     } catch (error) {
       game.state = before;
@@ -190,8 +218,10 @@ export class Session {
   private changeSpeed(game: Game, speed: Speed): void {
     if (game.speed === speed) return;
     // Time already waited still counts at the old speed.
+    const old = game.speed;
     this.tick();
-    if (game.state.outcome || game.broken) return;
+    // The game may just have ended, or stopped for a danger the player has not seen yet.
+    if (game.state.outcome || game.broken || game.speed !== old) return;
     game.speed = speed;
     this.publish();
     if (speed === 0) void this.autosave(game);

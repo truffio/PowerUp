@@ -46,13 +46,14 @@ export function runningLine(quote: BuildQuote): string {
 /** Rounded, because it is only an estimate. */
 const roughly = (value: number): string => mwh(value >= 1000 ? Math.round(value / 1000) * 1000 : value);
 
-export function energyLine(quote: BuildQuote): string {
+/** `dams`: how many dams are running. They serve the evening before batteries do. */
+export function energyLine(quote: BuildQuote, dams = 0): string {
   const expected = quote.expectedMWhPerYear;
   const about = expected === null ? '' : `Makes about ${roughly(expected)} a year (estimate).`;
   switch (quote.technologyId) {
     case 'solar': return `${about} Nothing at night.`.trim();
     case 'onshore_wind': return `${about} Nothing when the air is still.`.trim();
-    case 'battery': return `Holds ${mwh(quote.energyMWh)}. It stores electricity but does not make any, and loses some on the way.`;
+    case 'battery': return `Holds ${mwh(quote.energyMWh)}. It stores electricity but does not make any, and loses some on the way.${dams === 0 ? '' : ` Your ${dams === 1 ? 'dam already covers' : 'dams already cover'} most evenings, so a battery helps most when you have more sun or wind than you can use.`}`;
     case 'hydro': return expected === 0 ? 'There is no river here, so a dam makes nothing.' : `${about} It depends on how much water the river brings.`.trim();
     default: return `${about || 'How much it makes depends on how much you let it run.'} It needs fuel.`;
   }

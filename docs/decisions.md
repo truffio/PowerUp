@@ -4,6 +4,8 @@ Newest first. These take precedence over the specification where they differ.
 
 | ID | Date | Decision |
 |---|---|---|
+| D-10 | 2026-12-28 | The battery's description says that running dams already cover most evenings (#62). |
+| D-09 | 2026-12-28 | Time pauses when a new danger alert appears, at any speed (#60). A dismissed alert that returns as a reminder does not pause again. |
 | D-08 | 2026-12-28 | First playable includes a savings target, saving to a file and a "Less movement" setting. Reading the tutorial aloud waits. |
 | D-07 | 2026-12-28 | Building starts from the map: choose a plot, then what to build. |
 | D-06 | 2026-12-28 | Alpine River Valley starting values agreed: $60M cash and 2.1 Mt carbon budget at Elementary, eight plots. See `alpine-river-valley-data.md`. |
@@ -15,5 +17,6 @@ Newest first. These take precedence over the specification where they differ.
 
 ## Still open
 
+- How much water the dam operator holds back (#61), and the rules in `config/game-rules.json`: the project owner is still testing.
 - Whether shortages should reduce funding, and by how much (#44). Built as specified for now: never below 75%.
 - Balance of the other maps and levels, whose starting cash is probably too high (#44).

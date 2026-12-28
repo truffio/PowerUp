@@ -136,6 +136,22 @@ test('TO-27.1 a long shortage gives one alert that leads to the cause', async ({
   await expect(panel(page, 'Coal plant').getByRole('button', { name: 'Start it again' })).toBeVisible();
 });
 
+test('TO-27.2 a danger stops time at top speed until the player goes on', async ({ page }) => {
+  await startSeedOne(page);
+  await place(page, 'coal-plant').click();
+  await panel(page, 'Coal plant').getByRole('button', { name: 'Pause this station' }).click();
+  await closePanel(page);
+  await guide(page, 'speed-3').click();
+  const alert = guide(page, 'alert-shortage');
+  await expect(alert).toContainText('Not enough electricity');
+  await expect(guide(page, 'pause')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Alerts' })).toContainText('Time is paused. Choose a speed to go on.');
+  const when = await dateLine(page).innerText();
+  await guide(page, 'speed-1').click();
+  await expect(guide(page, 'speed-1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(dateLine(page)).not.toHaveText(when);
+});
+
 test('TO-28.1 a shortage is seen on the map and recorded', async ({ page }) => {
   await startSeedOne(page);
   const town = place(page, 'town');

@@ -40,6 +40,7 @@ Each objective states what must be shown to a player, then how it is checked. **
 | TO-25.1 | #25 | The forecast covers what is coming | Start a project and open the forecast. It covers 24 months, adds the project from its opening date, is marked as an estimate and names risky months | E2E, Sim |
 | TO-26.1 | #26 | The past can be reviewed exactly | After a month, open last day, month and year. Values can be read with units, also as a table | E2E |
 | TO-27.1 | #27 | Alerts lead to the cause and do not pile up | Cause a long shortage. One alert appears, suggests an action, and tapping it opens the cause | E2E, Sim |
+| TO-27.2 | #27 | A danger gives time to act | Pause the coal plant and run at 3×. Time stops when the shortage begins, the alert says so, and the player can go on | E2E, Sim |
 | TO-28.1 | #28 | A shortage is seen on the map and recorded | Close both stations. The town goes dark and shows the MW short; the energy not delivered appears in history | E2E |
 | TO-29.1 | #29 | The dry season is announced, felt and survivable | Run prepared strategies through years 3 and 4. Warning 12 months before; lower water; higher winter demand; no severe shortage; a summary afterwards | Sim |
 
@@ -84,7 +85,7 @@ Commit `a6ec406`. All E2E and Sim procedures above pass.
 - `npm run test:e2e`: 70 runs on Chromium, at 1440x900, 1180x820 and 820x1180.
 - `npm run test:balance`: 25 tests.
 
-The first run of the browser tests found six faults, in TO-16.1, 20.1, 30.1, 39.1 and 40.1 (two). They are fixed. TO-34.1 checks notice in game days: at 3x the last warning before a shortage defeat can be under a second.
+The first run of the browser tests found six faults, in TO-16.1, 20.1, 30.1, 39.1 and 40.1 (two). They are fixed. Later the same day, time was made to pause on a new danger alert (TO-27.2), because at 3x the last warning before a shortage defeat could be under a second. With that change: 425 tests and 71 browser runs pass.
 
 Not checked: other browsers, real tablets, the sounds by ear, and screen readers in use. The manual checklist below has not been started.
 

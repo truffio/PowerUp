@@ -61,10 +61,22 @@ export async function pause(page: Page): Promise<void> {
   await guide(page, 'pause').click();
   await expect(guide(page, 'pause')).toHaveAttribute('aria-pressed', 'true');
 }
+/** Starts time again whenever a danger alert stops it, until something holds. */
+export async function goingOn(page: Page, speed: 1 | 2 | 3, holds: () => Promise<void>): Promise<void> {
+  let done = false;
+  const keepGoing = (async () => {
+    while (!done) {
+      const stopped = guide(page, 'pause').and(page.locator('[aria-pressed="true"]'));
+      if (await stopped.count() > 0 && !done) await guide(page, `speed-${speed}`).click({ timeout: 1000 }).catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  })();
+  try { await holds(); } finally { done = true; await keepGoing; }
+}
 /** Lets time run until something holds, then pauses. */
 export async function runUntil(page: Page, speed: 1 | 2 | 3, holds: () => Promise<void>): Promise<void> {
   await setSpeed(page, speed);
-  await holds();
+  await goingOn(page, speed, holds);
   await pause(page);
 }
 /** Hours since the start of the game, as far as the top bar shows them. */

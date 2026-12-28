@@ -1,7 +1,7 @@
 /** Money and carbon: TO-30 to TO-32 and TO-45. */
 import { fromRecord, hourOfMonth, newState, type Prepared } from './helpers/saves';
 import {
-  closePanel, dateLine, dollars, expect, guide, openFile, panel, place, runUntil, saveToFile, startSeedOne, test,
+  closePanel, dateLine, dollars, expect, goingOn, guide, openFile, panel, place, runUntil, saveToFile, startSeedOne, test,
 } from './helpers/support';
 import type { Page } from '@playwright/test';
 
@@ -91,7 +91,7 @@ test('TO-31.2 negative cash gives a warning with the days left, and defeat after
 
   await runUntil(page, 2, () => expect(alert).toContainText(/Cash is below zero: 2[5-8] days left/));
   await guide(page, 'speed-3').click();
-  await expect(page.getByText('✗ Game over: the money ran out')).toBeVisible({ timeout: 20_000 });
+  await goingOn(page, 3, () => expect(page.getByText('✗ Game over: the money ran out')).toBeVisible({ timeout: 20_000 }));
   const numbers = page.locator('.results-numbers > div').filter({ hasText: 'Time taken' });
   await expect(numbers.locator('dd')).toHaveText(/^(30|31) days$/);
 });

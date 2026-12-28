@@ -26,7 +26,11 @@ function usePauseWhileOpen(): RefObject<boolean> {
     const before = client.getSnapshot();
     client.setSpeed(0);
     return () => {
-      if (resume.current && before && before.speed !== 0 && client.getSnapshot()?.gameId === before.gameId) client.setSpeed(before.speed);
+      const now = client.getSnapshot();
+      if (!resume.current || !before || before.speed === 0 || now?.gameId !== before.gameId) return;
+      // A danger that appeared just as the menu opened keeps time stopped.
+      const isNew = now.alerts.some((alert) => alert.severity === 'danger' && !before.alerts.some((old) => old.id === alert.id));
+      if (!isNew) client.setSpeed(before.speed);
     };
   }, [client]);
   return resume;
