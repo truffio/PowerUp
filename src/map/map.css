@@ -1,0 +1,32 @@
+.map { position: absolute; inset: 0; isolation: isolate; background: #7f9f86; }
+/* As tall as the top bar, so the camera knows what is covered. */
+.map-bar { position: absolute; top: 0; left: 0; width: 1px; height: var(--bar, 4.75rem); visibility: hidden; }
+.map-surface { position: absolute; inset: 0; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.map-surface:active { cursor: grabbing; }
+.map-picture { position: absolute; inset: 0; }
+.map-picture canvas { display: block; }
+
+.map-label, .map-water { position: absolute; top: 0; left: 0; margin: 0; display: grid; justify-items: center; align-content: center; text-align: center; line-height: 1.2; white-space: nowrap; font-size: 0.875rem; }
+.map-label {
+  min-height: var(--tap); min-width: 6.5rem; padding: 0.25rem 0.7rem; border: 1.5px solid var(--pine); border-radius: 0.65rem;
+  background: rgb(251 253 252 / 95%); color: var(--pine); box-shadow: 0 0.15rem 0.5rem rgb(23 51 47 / 30%); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.map-label:hover { background: var(--lake-pale); z-index: 2; }
+.map-label:focus-visible { outline: 3px solid white; outline-offset: 0; box-shadow: 0 0 0 6px var(--lake-dark); z-index: 3; }
+.map-label.free { border-style: dashed; border-color: var(--moss); background: rgb(251 253 252 / 88%); }
+.map-label.town { padding-inline: 0.9rem; }
+.map-label.urgent { background: var(--danger); border-color: white; color: white; }
+.map-label[data-selected] { background: var(--lake-dark); border: 2px solid white; color: white; z-index: 2; }
+.map-label[data-highlight='true'] { outline: 4px solid var(--lamp); outline-offset: 2px; z-index: 2; }
+.map-label-title { font-weight: 700; font-size: 0.95rem; }
+.map-label-symbol { margin-right: 0.35rem; font-size: 0.75em; }
+.map-label-detail { font-size: 0.8125rem; }
+.map-label-bar { width: 100%; height: 0.5rem; margin: 0.15rem 0; border: 1px solid currentcolor; border-radius: 0.25rem; overflow: hidden; background: white; }
+.map-label-bar > span { display: block; height: 100%; background: var(--battery); }
+.map-label-bar.project > span { background: repeating-linear-gradient(135deg, #b87400 0 5px, #ffc83d 5px 10px); }
+
+.map-water { pointer-events: none; padding: 0.25rem 0.7rem; border-radius: 0.65rem; background: rgb(10 58 84 / 78%); color: white; }
+
+.map-zoom { position: absolute; left: 0.75rem; display: grid; gap: 0.35rem; }
+.map-zoom .button { padding: 0; font-size: 1.4rem; line-height: 1; box-shadow: var(--shadow); }
+.map-message { position: absolute; top: calc(var(--bar, 4.75rem) + 1rem); left: 50%; translate: -50% 0; width: min(30rem, calc(100% - 2rem)); padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--warn-pale); pointer-events: none; }
