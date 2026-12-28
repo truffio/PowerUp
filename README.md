@@ -11,8 +11,15 @@ Design and simulation planning. No playable application has been implemented yet
 - [`assets/concept-art/`](assets/concept-art/): environment and asset concept boards (not final production sprites).
 - [`docs/development-roadmap.md`](docs/development-roadmap.md): implementation sequence and validation gates.
 
-## Proposed implementation
+## Backlog
 
-Browser-first TypeScript application, with a deterministic simulation core independent of rendering, and a 2D map renderer (Phaser is a candidate). Begin with Alpine River Valley at Elementary difficulty; then increase simulation detail and expand the campaign.
+- [First playable](https://github.com/truffio/PowerUp/milestone/1): Alpine River Valley at Elementary difficulty.
+- [Campaign](https://github.com/truffio/PowerUp/milestone/2): all five maps, with Secondary and College difficulty.
+- [Extensions](https://github.com/truffio/PowerUp/milestone/3): University difficulty, demand and trade options, free play and scenario editor.
+- [Open design questions](https://github.com/truffio/PowerUp/issues?q=is%3Aissue+label%3A%22design+question%22)
+
+## Implementation
+
+Browser game in TypeScript: Phaser 4 draws the map, React runs the panels and charts, and a deterministic simulation core runs in a background thread. See [architecture options and decision](docs/architecture-options.md). Begin with Alpine River Valley at Elementary difficulty; then increase simulation detail and expand the campaign.
 
 The game is technology-neutral. Geography, demand, storage, engineering constraints, construction lead times and cumulative emissions determine which energy portfolios are viable.
