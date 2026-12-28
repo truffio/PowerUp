@@ -1,9 +1,14 @@
 {
   "schemaVersion": 1,
-  "parameterSet": "design-v0.2-seed",
+  "parameterSet": "design-v0.3-seed",
   "status": "unbalanced conceptual seeds; plots, profiles and site eligibility still required",
   "qualificationMonths": 12,
-  "baseNetTariffUSDPerMWh": 100,
+  "governmentFunding": {
+    "intervalMonths": 3,
+    "usdPerReferenceDemandMWh": 100,
+    "minimumReliabilityFactor": 0.75,
+    "firstPaymentAtStart": true
+  },
   "referenceDifficulty": "college",
   "scenarios": [
     {
@@ -20,7 +25,7 @@
           "ratedMW": 100
         },
         {
-          "technology": "gas_cc",
+          "technology": "legacy_coal",
           "ratedMW": 100
         }
       ],
@@ -48,8 +53,8 @@
       "carbonBudgetTonnes": 5000000,
       "initialAssets": [
         {
-          "technology": "gas_cc",
-          "ratedMW": 100
+          "technology": "legacy_coal",
+          "ratedMW": 150
         },
         {
           "technology": "solar",
@@ -77,7 +82,7 @@
       "carbonBudgetTonnes": 3000000,
       "initialAssets": [
         {
-          "technology": "gas_cc",
+          "technology": "legacy_coal",
           "ratedMW": 100
         },
         {
@@ -136,8 +141,8 @@
       "carbonBudgetTonnes": 6000000,
       "initialAssets": [
         {
-          "technology": "gas_cc",
-          "ratedMW": 100
+          "technology": "legacy_coal",
+          "ratedMW": 150
         },
         {
           "technology": "onshore_wind",

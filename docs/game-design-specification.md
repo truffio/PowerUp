@@ -1,6 +1,6 @@
 # Power Balance — Game Design Specification
 
-**Version:** 0.2 — Progressive difficulty and researched parameter baseline  
+**Version:** 0.3 — Coal starting plants and periodic government funding  
 **Date:** 2026-12-27  
 **Target:** Browser game, desktop and tablet  
 **Audience:** Children aged approximately 8–12, teenagers and adults  
@@ -41,7 +41,7 @@ A play session consists of selecting a scenario, assessing the inherited system,
 - How much storage or reliability reserve to invest in.
 - Whether to invest in efficiency or shift flexible demand.
 - Whether to import electricity or expand an interconnection, where available.
-- How to allocate limited capital while maintaining cash flow.
+- When to spend government funding and when to save it for a larger project.
 - Whether to tolerate temporary shortages or additional emissions during construction.
 
 The player does not directly control population growth, weather or underlying resource geography. They may influence demand through efficiency and demand-response projects.
@@ -59,7 +59,7 @@ Geography and difficulty are independent. The same map can be played at Elementa
 | Construction | Fixed duration; upfront price | Fixed baseline; announced delays | Random delays, staged payments, contingency | Planning/licensing, staged commissioning, correlated schedule/cost risk |
 | Maintenance | Hidden/disabled outages | Automatic planned outages; advance alerts | Player schedules maintenance within windows | Condition, ageing, cycling, derating, crews/outage coordination |
 | Forced outages | Disabled | Mild automatic random outages, easily understood | Technology-specific outages and repairs | Unit/component-level forced outages, deratings, shared-cause risk |
-| Finance | Generous funding; simple operating cost | Fixed + variable expense and fuel prices | Financing, price variability, project cash-flow | Debt service, tariffs, cost of capital, escalation, lifecycle costs |
+| Finance | Quarterly government funding; simple operating cost | Quarterly funding; fixed + variable expense and fuel prices | Quarterly funding; financing, price variability, project cash-flow | Quarterly funding; debt service, cost of capital, escalation, lifecycle costs |
 | Grid | Copper plate | Copper plate and simple interconnector | Optional limited interconnection | Zonal transfer limits, losses and N-1 screening |
 | Environmental accounting | Direct CO₂ and simple meter | Direct CO₂, imports included | Direct CO₂, intensity and fuel burn | Optional separate lifecycle CO₂e reporting; direct-budget scope unchanged |
 | Forecasts | Long, accurate warning | Announced average forecasts | Uncertain forecasts, reserve warning | Forecast distributions and stress testing |
@@ -127,7 +127,7 @@ Initial speed presets: pause, normal, fast and very fast. Target campaign playti
 4. Compute available generation and charge/discharge limits.
 5. Dispatch energy using configured operating policy.
 6. Calculate served demand, shortages, surplus, storage state and emissions.
-7. Update operating expenses, revenue and carbon budget.
+7. Update operating expenses, any government funding payment due and carbon budget.
 8. Update statistics, notifications, public satisfaction and victory/defeat state.
 
 Events, weather and starting conditions use a reproducible scenario seed. Speed or pausing must never change the simulated weather sequence or energy accounting.
@@ -297,7 +297,7 @@ These are variable costs only, not total electricity cost, and legacy/nuclear pr
 
 - Legacy, dispatchable fossil generation with high modeled direct CO₂ intensity.
 - Available in inherited systems; new coal construction is disabled in the initial campaign.
-- Retirement sequencing is central to the Industrial Heartland scenario.
+- Every campaign map starts with coal. Retirement sequencing matters everywhere and is central to the Industrial Heartland scenario.
 
 ### 7.7 Resource capacity factors and equipment availability
 
@@ -399,7 +399,7 @@ Default policy:
 3. Discharge storage up to its available energy and power limits.
 4. Serve remaining demand using enabled dispatchable fossil assets, lowest CO₂ intensity first, and permitted electricity imports according to configurable emissions and cost.
 5. Charge storage with otherwise unused available low-carbon energy, within charge limits.
-6. Curtail or export any remaining surplus.
+6. Curtail or export any remaining surplus. Exports earn no money.
 7. Record unmet demand when total usable supply is insufficient.
 
 Dispatch order is a simple MVP heuristic, not an optimal unit-commitment solver. Alternative policies and forecast-aware storage scheduling may be added later. The player may choose to reserve storage or hydro for expected peak hours; a policy must not create energy or violate physical constraints.
@@ -457,19 +457,29 @@ No arbitrary time limit is imposed. A scenario may continue indefinitely if the 
 
 ## 10. Economy
 
-The energy authority maintains a cash account, earns revenue from electricity supplied, and pays capital and operating costs.
+The energy authority is a public body. **It does not sell electricity.** Its income is a government funding payment every three simulated months. It pays operating and capital costs from its cash account, and unspent cash carries over without limit, so the player can save for larger projects.
 
 ```text
-Revenue = ServedDemandMWh × RetailPrice + ExportRevenue
+FundingPayment = ReferenceDemandMWh(quarter) × FundingRate × ReliabilityFactor
+ReliabilityFactor = max(0.75, ServedFraction(previous quarter)); 1.0 for the first payment
 OperatingCost = Σ(ActualGenerationMWh_i × VariableCost_i)
                 + FixedCostAccrual + ImportCost + StorageCost
-Cash_next = Cash + Revenue - OperatingCost - CapitalPayments
+Cash_next = Cash + FundingPayment (when due) - OperatingCost - CapitalPayments
             - DecommissioningPayments
 ```
 
-Reference 2025 U.S. retail averages [R22]: residential $172.30/MWh, commercial $133.70/MWh, industrial $85.10/MWh, all sectors $135.60/MWh. These include services beyond generation; game tariffs use $100/MWh as an initial net-revenue proxy for Elementary/Secondary and separately model network overhead and sector tariffs in advanced tiers. Fixed annual costs, fuel, import rates, tariffs and starting capital vary by scenario and must be tuned for solvability. Revenue is earned on served energy, not installed capacity or curtailed energy.
+Funding rules:
 
-Construction requires sufficient cash. Elementary/Secondary have no required loans, taxes, inflation or financial markets. College includes optional financing and staged payments. University adds debt service, interest during construction, inflation/escalation, sector tariffs and lifecycle financing; track these separately from overnight costs. Negative cash caused by ongoing operating expense triggers a warning and grace period; prolonged insolvency causes defeat.
+- The first payment arrives at the start of the scenario, in addition to the initial cash, then every three months.
+- ReferenceDemandMWh is the territory's scheduled demand for the quarter, before efficiency savings and shortages. Funding therefore grows with the territory, and saving electricity never reduces it.
+- Shortages reduce the next payment, but never below 75%, so a struggling player can recover.
+- The game always shows the next payment's date and expected amount, and explains any reduction.
+- Capital subsidies (§2.1) are separate and reduce a project's price when it is built.
+- At the start of every scenario, funding must exceed operating costs so that cash can build up.
+
+The initial funding rate is $100 per MWh of reference demand, a game assumption that must be tuned for solvability. For scale, reference 2025 U.S. retail averages [R22]: residential $172.30/MWh, commercial $133.70/MWh, industrial $85.10/MWh, all sectors $135.60/MWh. These include services beyond generation. Fixed annual costs, fuel, import rates, funding and starting capital vary by scenario and must be tuned for solvability.
+
+Construction requires sufficient cash. Elementary/Secondary have no required loans, taxes, inflation or financial markets. College includes optional financing and staged payments. University adds debt service, interest during construction, inflation/escalation and lifecycle financing; track these separately from overnight costs. Negative cash caused by ongoing operating expense triggers a warning and grace period; prolonged insolvency causes defeat.
 
 Players can stockpile cash but cannot buy unlimited capacity because suitable sites, construction lead times, operating costs and carbon are finite.
 
@@ -493,7 +503,7 @@ Default scenario victory requires all of the following simultaneously for a roll
 - The tier-specific served-demand target in §2.1 (99.0%, 99.5%, 99.9% or 99.95%).
 - Direct electricity-sector emissions intensity at or below 0.01 t CO₂/MWh of served demand (0.00 in strict-zero scenarios).
 - Carbon budget remains positive.
-- Cash remains nonnegative and rolling operating margin is nonnegative.
+- Cash remains nonnegative and rolling operating margin (government funding minus operating costs) is nonnegative.
 - A forecast reserve test for the next year's peak demand is passed; exact method and margin are scenario-configurable.
 
 The forecast reserve test must use dependable capacity and storage duration rather than raw nameplate capacity; Elementary/Secondary may use representative stress-day profiles, College adds outage contingencies and University uses multi-seed stress tests and N-1 screening. The qualification window begins once complete metrics are available; a failed threshold resets the relevant qualification progress. All thresholds are preliminary game-design choices.
@@ -512,21 +522,21 @@ Score is not based on the percentage of renewables alone. Report carbon budget r
 
 ## 12. Five geographical scenarios × four educational tiers
 
-All scenarios use the same simulation engine with different terrain, resource profiles, initial assets and constraints. These are proposed College reference seeds, not balanced or validated campaign configurations; overlay §2.1 to obtain four variants of each map. Each must be tested for at least one feasible route and preferably multiple credible strategies before release. Initial demand values are average/peak MW; asset ratings below are installed capacity.
+All scenarios use the same simulation engine with different terrain, resource profiles, initial assets and constraints. **Every scenario starts with an existing coal plant:** cheap to keep because it is already paid for, able to cover demand on day one, and highly polluting. Players do not start with an expensive plant to pay for. These are proposed College reference seeds, not balanced or validated campaign configurations; overlay §2.1 to obtain four variants of each map. Each must be tested for at least one feasible route and preferably multiple credible strategies before release. Initial demand values are average/peak MW; asset ratings below are installed capacity.
 
 | ID | Level | Avg/peak demand | Initial generation | Annual demand growth | Initial cash | Carbon budget |
 |---|---|---|---|---:|---:|---:|
-| L1 | Alpine River Valley | 70/110 MW | 100 MW hydro, 100 MW gas | 3% | $250M | 3 Mt |
-| L2 | Sunbelt Basin | 80/125 MW | 100 MW gas, 40 MW solar | 4% | $250M | 5 Mt |
-| L3 | Windward Island | 45/75 MW | 100 MW gas, 30 MW wind | 3% | $200M | 3 Mt |
+| L1 | Alpine River Valley | 70/110 MW | 100 MW hydro, 100 MW coal | 3% | $250M | 3 Mt |
+| L2 | Sunbelt Basin | 80/125 MW | 150 MW coal, 40 MW solar | 4% | $250M | 5 Mt |
+| L3 | Windward Island | 45/75 MW | 100 MW coal, 30 MW wind | 3% | $200M | 3 Mt |
 | L4 | Industrial Heartland | 250/350 MW | 300 MW coal, 100 MW gas | 3% | $900M | 28 Mt |
-| L5 | The Greenbelt | 100/155 MW | 100 MW gas, 30 MW wind, 40 MW hydro | 5% | $350M | 6 Mt |
+| L5 | The Greenbelt | 100/155 MW | 150 MW coal, 30 MW wind, 40 MW hydro | 5% | $350M | 6 Mt |
 
 Existing facilities may be scenario-specific sizes rather than the standard purchasable unit size. Initial hydro reservoir SOC, site inventories, seasonal profiles, planned industrial expansion and fixed costs must be configured explicitly. The numbers above are starting hypotheses; no playability simulation has yet been run.
 
 ### L1 — Alpine River Valley
 
-A lush mountain valley with a large existing reservoir, narrow river, pine forests, small growing town and backup gas generation. Several attractive hydro sites exist, but their number is limited.
+A lush mountain valley with a large existing reservoir, narrow river, pine forests, small growing town and an old coal plant. Several attractive hydro sites exist, but their number is limited.
 
 - Teach reservoir management, seasonal demand and construction lead times.
 - Stress event: dry season followed by a winter demand peak.
@@ -690,7 +700,7 @@ Saves use browser local storage or IndexedDB as appropriate, with autosave and m
 ### Phase 4 — Extensions
 
 - University implementation: multi-zone transmission, interconnectors, advanced availability, financing, stress testing; add offshore wind, pumped hydro, rooftop solar and demand response.
-- Debt, project cash-flow milestones, market pricing and more detailed maintenance.
+- Debt, project cash-flow milestones and more detailed maintenance.
 - Additional real-world-inspired scenarios, including optional data-calibrated regional profiles.
 - Scenario editor and advanced dispatch controls.
 
@@ -707,7 +717,7 @@ Saves use browser local storage or IndexedDB as appropriate, with autosave and m
 | PB-007 | Hydro reservoir inventory respects inflow, spillage, turbine capacity and finite available energy. |
 | PB-008 | Carbon accounting is based on actual fossil generation and import emissions; cumulative emissions never decrease. |
 | PB-009 | If generation plus usable storage/imports cannot satisfy demand, unmet energy is recorded and the map displays an outage state. |
-| PB-010 | Cash reconciles with revenue, operating costs and project transactions. |
+| PB-010 | Cash reconciles with government funding, operating costs and project transactions. Funding arrives on schedule and follows the §10 rules; unspent cash carries over. |
 | PB-011 | Identical seed, actions and elapsed simulated time yield identical simulation outcomes across speed modes and save/resume. |
 | PB-012 | Victory requires all configured reliability, emissions, carbon, finance and forecast conditions; defeat activates at configured thresholds. |
 | PB-013 | Each released campaign scenario is demonstrated to be solvable with documented, tested playthroughs; no technology is arbitrarily mandated. |

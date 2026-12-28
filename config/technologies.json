@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "parameterSet": "design-v0.2-seed",
+  "parameterSet": "design-v0.3-seed",
   "status": "provisional; not normalized or playtested",
   "currency": "USD",
   "referenceCostYear": 2025,

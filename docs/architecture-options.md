@@ -185,6 +185,8 @@ flowchart LR
 
 ## Spec issues to settle before balancing
 
+**Update, spec v0.3:** every map now starts with coal, and income is periodic government funding. By the same rough estimate, College budgets now last about 7–14 years if the player does nothing, and every map covers its starting peak. The first two issues below are resolved on paper and still need simulation. The figures below describe v0.2.
+
 These do not affect the choice, but they affect whether the scenarios work. They come from a rough yearly estimate using midpoint resource factors, not a simulation.
 
 - **Carbon pressure is weak on four maps.** If the player does nothing, the College budget lasts about 19–22 years, against 14 for Industrial Heartland. Elementary lasts about 19–30 years.

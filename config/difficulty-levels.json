@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "parameterSet": "design-v0.2-seed",
+  "parameterSet": "design-v0.3-seed",
   "status": "game-design assumptions; not tested",
   "notes": "Apply these overlays to a common simulation; preserve hourly energy conservation and emissions coefficients.",
   "modes": [
